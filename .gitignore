@@ -1,0 +1,59 @@
+# Dependencias y build
+node_modules/
+.next/
+out/
+
+# Logs y runtime
+dev.log
+server.log
+*.log
+.zscripts/
+*.pid
+
+# Base de datos local (demo) — se regenera con seed
+db/custom.db
+db/custom.db-journal
+db/custom.db-shm
+db/custom.db-wal
+
+# Archivos subidos en runtime (v4.1 RF-72/73 imágenes + adjuntos chat v3.0) — contenido direccionado por sha256
+db/uploads/
+
+# Secretos de sesión (regenerable) — master-key.json SÍ se versiona (es un hash)
+db/security/session-secret
+# (v5.0.1, RS-20) Tokens de servicio/entrada en claro: NUNCA se versionan.
+# Ojo: no ignoramos todo db/security/ porque master-key.json se versiona por
+# diseño (PBKDF2 unidireccional, rotable desde la UI).
+db/security/jobs-token
+db/security/inbound-token
+
+# Bitácora de auditoría (datos runtime)
+db/audit/
+
+# Respaldos comprimidos de versiones
+bk/
+
+# Artefactos de agentes / investigación
+tool-results/
+agent-ctx/
+download/osticket-research/
+
+# Submódulos heredados del framework
+agent-framework/
+
+# Sistema
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Clientes Prisma generados (MariaDB dual + chat-service) — regenerar con bun scripts/db-manager.ts generate
+generated/
+mini-services/chat-service/generated/
+mini-services/chat-service/node_modules/
+mini-services/email-gateway/node_modules/
+
+# Estado local de la CLI clawhub (skills de terceros)
+.clawhub/
+
+# (v5.0.2) subidas en runtime fuera del índice (intención declarada en v5.0.1)
+upload/
