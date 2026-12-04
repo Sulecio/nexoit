@@ -71,7 +71,7 @@ bun run dev                   # http://localhost:3000
 ### Credenciales de demostración
 
 | Rol | Usuario | Contraseña |
-|---|---|
+|---|---|---|
 | Administrador | `miguel.torres@empresa.com` | `NexoAdmin2025!` |
 | Agente | `carlos.mendoza@empresa.com` | `NexoAgente2025!` |
 
@@ -157,6 +157,7 @@ nexoit/
 
 - **Sistema de ayuda integrado**: [`docs/ayuda/`](docs/ayuda) — guías (primeros pasos, roles y permisos, automatización, seguridad avanzada, novedades) y 20 módulos documentados.
 - **Notas de versión**: [`docs/releases/`](docs/releases) y la pestaña [Releases](https://github.com/Sulecio/nexoit/releases).
+- **Registro de cambios**: [CHANGELOG.md](CHANGELOG.md) — hitos de la línea 5.1.x.
 - **Manual de operación**: se genera con `bun run manual:pdf`.
 
 ## 🗺️ Línea de versiones 5.1.x
@@ -172,7 +173,7 @@ nexoit/
 
 ## 🤝 Contribuir
 
-Los aportes externos se revisan vía pull request hacia `main`. Ejecuta `bun run lint && bunx tsc --noEmit && bun test props/` antes de abrir el PR; la CI repite exactamente esas tres puertas.
+Los aportes externos se revisan vía pull request hacia `main`. Ejecuta `bun run lint && bunx tsc --noEmit && bun test props/` antes de abrir el PR; la CI repite exactamente esas tres puertas. Guía completa de convenciones: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📄 Licencia
 
