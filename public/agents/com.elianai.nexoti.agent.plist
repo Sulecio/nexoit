@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Nexo TI — Plantilla launchd del agente de inventario para macOS (v5.1, RF-196)
+
+  Instalación (como usuario, sin root):
+    1) Copia el script en /usr/local/bin (o ~/bin):
+         sudo cp nexoti-agent.sh /usr/local/bin/nexoti-agent.sh
+         sudo chmod +x /usr/local/bin/nexoti-agent.sh
+    2) Copia este plist en ~/Library/LaunchAgents/:
+         cp com.elianai.nexoti.agent.plist ~/Library/LaunchAgents/
+    3) Edita NEXOTI_URL y NEXOTI_TOKEN dentro del plist (el token nxa_... se
+       muestra UNA sola vez al crear el agente en Administración → Agentes de
+       inventario). Recuerda que en XML el & se escribe &amp; si tu URL trae
+       querystrings (no debería).
+    4) Activa el agente:
+         launchctl load ~/Library/LaunchAgents/com.elianai.nexoti.agent.plist
+       Y verifica el primer reporte:
+         launchctl start com.elianai.nexoti.agent
+         tail -f /tmp/nexoti-agent.log
+
+  El agente reporta cada 3600 s (StartInterval) y SOLO envía metadatos de
+  hardware/software/usuario: NUNCA credenciales ni contenido de archivos.
+
+  Para desinstalar:
+         launchctl unload ~/Library/LaunchAgents/com.elianai.nexoti.agent.plist
+         rm ~/Library/LaunchAgents/com.elianai.nexoti.agent.plist
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Identificador único del demonio de usuario -->
+    <key>Label</key>
+    <string>com.elianai.nexoti.agent</string>
+
+    <!-- Script del agente (ajusta la ruta si lo pusiste en otro lugar) -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/usr/local/bin/nexoti-agent.sh</string>
+    </array>
+
+    <!-- Variables de entorno del agente: URL de Nexo TI y token del agente -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>NEXOTI_URL</key>
+        <string>https://inventario.empresa.com</string>
+        <key>NEXOTI_TOKEN</key>
+        <string>nxa_PEGA_AQUI_TU_TOKEN</string>
+    </dict>
+
+    <!-- Ejecutar cada hora (segundos). launchd ajusta el momento exacto para
+         ahorrar batería si el equipo está dormido: al despertar se dispara. -->
+    <key>StartInterval</key>
+    <integer>3600</integer>
+
+    <!-- Ejecutar también al iniciar sesión -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Bitácora de salida y errores para depurar la instalación -->
+    <key>StandardOutPath</key>
+    <string>/tmp/nexoti-agent.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/nexoti-agent.err</string>
+</dict>
+</plist>
