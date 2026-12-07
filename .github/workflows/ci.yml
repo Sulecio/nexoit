@@ -1,0 +1,68 @@
+# =============================================================================
+# Nexo TI — CI de calidad (v5.1.5)
+# Tres puertas, idénticas a las del ciclo de desarrollo:
+#   1. ESLint sin errores
+#   2. TypeScript estricto (tsc --noEmit)
+#   3. Suite de propiedades (78 pruebas fast-check)
+# La BD de trabajo se crea y se siembra en el runner (SQLite temporal).
+# =============================================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Cambios puramente editoriales/documentales no requieren correr la suite.
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - '.env.example'
+      - '.github/**'
+      - 'docs/**'
+  pull_request:
+    branches: [main]
+  # Encadenado tras el flujo de restauración (los push del GITHUB_TOKEN
+  # del propio Actions no disparan `on: push`).
+  workflow_run:
+    workflows: ['Restaurar árbol v5.1.5 y publicar release']
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: ESLint · TypeScript · Propiedades
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: file:${{ github.workspace }}/db/custom.db
+    steps:
+      - name: Clonar
+        uses: actions/checkout@v4
+
+      - name: Instalar Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Instalar dependencias
+        run: bun install
+
+      - name: Generar cliente Prisma
+        run: bunx prisma generate
+
+      - name: Crear esquema SQLite
+        run: bun run db:push
+
+      - name: Sembrar dataset de demostración
+        run: bun scripts/reseed.ts
+
+      - name: Puerta 1 — ESLint
+        run: bun run lint
+
+      - name: Puerta 2 — TypeScript estricto
+        run: bunx tsc --noEmit
+
+      - name: Puerta 3 — Pruebas de propiedades (78)
+        run: bun test props/
