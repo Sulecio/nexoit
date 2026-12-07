@@ -1,0 +1,49 @@
+{
+	admin off
+	auto_https off
+}
+
+# =============================================================================
+# Nexo TI v4.4 — Gateway del contenedor (RF-87)
+# =============================================================================
+# Réplica del gateway del entorno de desarrollo (regla ?XTransformPort=…),
+# restringida a los puertos conocidos del producto (defensa en profundidad:
+# ningún puerto arbitrario del contenedor es alcanzable desde fuera):
+#   /…?XTransformPort=3003 → chat-service (socket.io, handshake HMAC)
+#   /…?XTransformPort=3030 → email-gateway (webhook HTTP /inbound)
+#   cualquier otra petición → app Next.js :3000
+# El frontend YA usa URLs relativas con esta convención (plan §2.3), por lo
+# que no requiere cambio alguno: la misma SPA funciona en sandbox y en Docker.
+# =============================================================================
+:8080 {
+	@chat {
+		query XTransformPort=3003
+	}
+	@emailgw {
+		query XTransformPort=3030
+	}
+	handle @chat {
+		reverse_proxy 127.0.0.1:3003 {
+			header_up Host {host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle @emailgw {
+		reverse_proxy 127.0.0.1:3030 {
+			header_up Host {host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000 {
+			header_up Host {host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
