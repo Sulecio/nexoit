@@ -1,0 +1,9 @@
+{
+  "name": "email-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nexo TI — Gateway de correo: webhook HTTP + SMTP mínimo → tickets, y barrido de SLA",
+  "scripts": {
+    "dev": "bun --hot index.ts"
+  }
+}

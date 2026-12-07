@@ -1,0 +1,10 @@
+{
+  "name": "oidc-mock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nexo TI — IdP OIDC de demostración para verificar SSO+PKCE end-to-end (v4.8 RF-168). Puerto fijo 3031.",
+  "scripts": {
+    "dev": "bun --hot index.ts",
+    "start": "bun index.ts"
+  }
+}

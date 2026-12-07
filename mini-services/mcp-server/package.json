@@ -1,0 +1,17 @@
+{
+  "name": "mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nexo TI — Servidor MCP (Model Context Protocol) v5.0, RF-177: HTTP streamable JSON-RPC 2.0 en :3004 con path \"/\" (gateway Caddy XTransformPort=3004), auth por token personal (nexoti_...), reenvío a la API v1 de la app (hereda scopes/cuotas/telemetría/auditoría), recursos y prompts. Espejo del patrón chat-service (PrismaClient generado propio).",
+  "scripts": {
+    "dev": "bun --hot index.ts",
+    "start": "bun index.ts",
+    "generate": "bun scripts/generate.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.11.1"
+  },
+  "devDependencies": {
+    "prisma": "^6.11.1"
+  }
+}
