@@ -21,8 +21,8 @@
 #   queda registrado en la plataforma (quién lo envió, cuándo, qué devolvió).
 #
 # SEGURIDAD: el agente SOLO envía metadatos de hardware/software/usuario y el
-#   resultado de los comandos que la Administración le envía (con registro de
-#   auditoría en la plataforma). NUNCA envía credenciales ni documentos.
+# resultado de los comandos que la Administración le envía (con registro de
+# auditoría en la plataforma). NUNCA envía credenciales ni documentos.
 set -u
 
 URL="${NEXOTI_URL:-}"
@@ -124,10 +124,10 @@ fi
 OS_JSON=""
 if [ "$MACOS" = "1" ]; then
   VER_MAC="$(sw_vers -productVersion 2>/dev/null || true)"
-  OS_JSON="{\"family\":\"macOS\"$( [ -n "$VER_MAC" ] && printf ',"version\":\"%s\"' "$VER_MAC" )}"
+  OS_JSON="{\"family\":\"macOS\"$( [ -n "$VER_MAC" ] && printf ',"version":"%s"' "$VER_MAC" )}"
 elif [ -r /etc/os-release ]; then
   PRETTY="$(. /etc/os-release 2>/dev/null; printf '%s' "${PRETTY_NAME:-}")"
-  OS_JSON="{\"family\":\"Linux\"$( [ -n "$PRETTY" ] && printf ',"version\":\"%s\"' "$(json_escape "$PRETTY")" )}"
+  OS_JSON="{\"family\":\"Linux\"$( [ -n "$PRETTY" ] && printf ',"version":"%s"' "$(json_escape "$PRETTY")" )}"
 fi
 USUARIO="$(id -un 2>/dev/null || whoami 2>/dev/null || true)"
 UPTIME_S=""
@@ -193,7 +193,7 @@ SOFT_JSON="$(printf '%s' "$SOFT_LINES" | awk -F'\t' '
       print "}"
     }
   }
-)"
+')"
 
 # ---------- Reporte canónico ----------
 AHORA="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
@@ -201,9 +201,9 @@ JSON="{"
 JSON="$JSON\"collectedAt\":\"$AHORA\""
 JSON="$JSON,\"agent\":{\"version\":\"1.1.0\",\"platform\":\"$([ "$MACOS" = "1" ] && echo macos || echo linux)\"}"
 JSON="$JSON,\"identity\":$IDENTITY"
-JSON="$JSON,\"hardware\":{\"cpu\":[ $CPU_JSON],\"ram\":[ $RAM_JSON],\"disks\":[ $DISKS_JSON],\"nics\":[ $NICS_JSON]}"
+JSON="$JSON,\"hardware\":{\"cpu\":[$CPU_JSON],\"ram\":[$RAM_JSON],\"disks\":[$DISKS_JSON],\"nics\":[$NICS_JSON]}"
 JSON="$JSON,\"os\":$OS_JSON"
-JSON="$JSON,\"software\":[ $SOFT_JSON]"
+JSON="$JSON,\"software\":[$SOFT_JSON]"
 [ -n "$USUARIO" ] && JSON="$JSON,\"loggedUser\":\"$(json_escape "$USUARIO")\""
 [ -n "$UPTIME_S" ] && JSON="$JSON,\"uptimeSeconds\":$UPTIME_S"
 JSON="$JSON}"
