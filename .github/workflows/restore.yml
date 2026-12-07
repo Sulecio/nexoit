@@ -1,0 +1,115 @@
+# =============================================================================
+# Nexo TI — Restauración del árbol v5.1.5 y publicación de la release (v5.1.5)
+# =============================================================================
+# Flujo de un solo uso que reconstruye el árbol completo del producto:
+#   1. Descarga el tarball fuente servido por la instancia de origen durante
+#      la publicación (scripts/make-respaldo-github.ts lo genera y expone).
+#   2. Lo valida contra el SHA-256 declarado: integridad garantizada.
+#   3. Extrae el árbol y crea commits limpios, agrupados por subsistema.
+#   4. Etiqueta v5.1.5 y publica la release con el tarball fuente adjunto.
+# Es idempotente: volver a dispararlo no duplica commits ni releases.
+# =============================================================================
+name: Restaurar árbol v5.1.5 y publicar release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/restore.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: restaurar-release
+  cancel-in-progress: false
+
+jobs:
+  restaurar:
+    name: Restaurar árbol, etiquetar y publicar
+    runs-on: ubuntu-latest
+    env:
+      SHA256_TARBALL: c5b1e114660322b36445f51132899236663439a7ca6133582afc2924dd77d912
+      URL_TARBALL: https://preview-chat-6ec5be8d-12e5-4cb0-a9b3-4f85f3fb0599.space-z.ai/nexoti-v5.1.5-respaldo.tar.gz
+      TAG: v5.1.5
+    steps:
+      - name: Clonar main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Descargar respaldo y verificar (SHA-256)
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o fuente.tar.gz "${URL_TARBALL}"
+          echo "${SHA256_TARBALL}  fuente.tar.gz" | sha256sum -c -
+          echo "Entradas en el respaldo: $(tar tzf fuente.tar.gz | grep -vc '/$' || true)"
+
+      - name: Extraer árbol y confirmar por subsistema
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar xzf fuente.tar.gz
+          rm -f fuente.tar.gz
+          git config user.name "Sulecio"
+          git config user.email "66882278+Sulecio@users.noreply.github.com"
+
+          commit_group() {
+            msg="$1"; shift
+            git add -A -- "$@"
+            if ! git diff --cached --quiet; then
+              git commit -q -m "$msg"
+              echo "✓ $msg"
+            fi
+          }
+
+          commit_group "v5.1.5: configuración base (package.json, tsconfig, ESLint, Tailwind, Docker y docker-compose)" \
+            package.json bun.lock tsconfig.json next.config.ts postcss.config.mjs tailwind.config.ts eslint.config.mjs components.json Dockerfile .dockerignore docker-compose.yml docker-compose.mysql.yml docker-compose.host-net.yml
+          commit_group "v5.1.5: esquema Prisma dual SQLite/MariaDB (82 modelos) + semilla demo y bóveda" \
+            prisma db/seed.ts db/security/master-key.json
+          commit_group "v5.1.5: núcleo de dominio — autenticación, RBAC, 2FA, sesiones, auditoría, folios y política anti-CSRF" \
+            src/lib src/middleware.ts
+          commit_group "v5.1.5: API REST completa (205 rutas — tickets, activos, agentes, chat, IA, portal, reportes…)" \
+            src/app/api
+          commit_group "v5.1.5: interfaz de consola — 16 vistas con carga diferida + componentes shadcn/ui y Nexo TI" \
+            src/app src/components src/hooks
+          commit_group "v5.1.5: agentes de inventario multiplataforma (Linux/Windows/macOS) y assets públicos" \
+            public
+          commit_group "v5.1.5: mini-servicios — chat (Socket.IO), MCP, gateway de correo y mock OIDC" \
+            mini-services
+          commit_group "v5.1.5: sistema de ayuda integrado (guías, módulos, glosario y mapa funcional)" \
+            docs
+          commit_group "v5.1.5: 78 pruebas de propiedades (fast-check) con invariantes de dominio" \
+            props
+          commit_group "v5.1.5: utilerías de operación — despliegue, rendimiento, paridad BD, auditoría de código muerto y manual PDF" \
+            scripts deploy docker
+
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -q -m "v5.1.5: archivos restantes del árbol de respaldo"
+          fi
+
+          echo "Archivos en el árbol: $(git ls-files | wc -l)"
+          git push origin main
+
+      - name: Etiquetar y publicar la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "La etiqueta ${TAG} ya existe: la release no se duplica."
+            exit 0
+          fi
+          git tag "${TAG}"
+          git push origin "${TAG}"
+          git archive --format=tar.gz -o "nexoti-${TAG}-source.tar.gz" "${TAG}"
+          gh release create "${TAG}" \
+            --title "Nexo TI ${TAG} — Plataforma integral de servicios TI" \
+            --notes-file docs/releases/v5.1.5.md \
+            "nexoti-${TAG}-source.tar.gz" \
+            -R "${GITHUB_REPOSITORY}"
+          echo "Release ${TAG} publicada."
