@@ -1,0 +1,1765 @@
+// ============================================================================
+// NEXO TI — Esquema MariaDB (v3.0, RF-62)
+// GENERADO — no editar a mano: bun scripts/db-manager.ts sync
+// Fuente de verdad: prisma/schema.prisma (SQLite) · SIN timestamp: el archivo
+// debe ser idempotente (mismas entradas → mismo contenido, sin reescritura).
+// Diferencias permitidas vs. el origen: bloque datasource (mysql) y el output
+// del generator (generated/mariadb). Los bloques model/enum son idénticos y se
+// auditan con: bun scripts/db-manager.ts parity
+// ============================================================================
+generator client {
+  provider = "prisma-client-js"
+  // Cliente dual (v3.0, RF-62): salida dedicada al motor MariaDB
+  output   = "../generated/mariadb"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ NEXO TI — Modelo de datos integral ============
+// Convención: enums como String (SQLite), validados por zod + const TS en src/lib/nexoti/constants.ts
+
+model Site {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  type      String   @default("sucursal") // oficina_central | planta | sucursal | showroom
+  address   String?
+  city      String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  departments Department[]
+  users       User[]
+  assets      Asset[]
+  tickets     Ticket[]
+  infraItems  InfraItem[]
+  projects    Project[]
+  recurrences TicketRecurrence[] // v4.6.0 (RF-138)
+}
+
+model Department {
+  id       String   @id @default(cuid())
+  name     String
+  siteId   String?
+  site     Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  manager  String?
+  active   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users   User[]
+  assets  Asset[]
+  tickets Ticket[]
+  textModules TextModule[] // v4.5.0 (RF-123): visibilidad de módulos por departamento
+  macros          Macro[] // v4.6.0 (RF-135): visibilidad de macros
+  recurrences     TicketRecurrence[] // v4.6.0 (RF-138)
+}
+
+model User {
+  id          String   @id @default(cuid())
+  username    String?  @unique // identificador de ingreso (sin espacios, v3.0 RF-60): "admin", "ana.reyes"...
+  name        String   // nombre completo para mostrar (se sincroniza con firstName+lastName del perfil)
+  email       String   @unique
+  password    String?  // hash scrypt "scrypt:salt:hash" (null = no puede iniciar sesión)
+  role        String   @default("solicitante") // admin | agente | solicitante
+  position    String?
+  phone       String? // legado: teléfono principal (los multivaluados viven en UserContact, v3.0 4FN)
+  departmentId String?
+  department  Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  siteId      String?
+  site        Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  organizationId String?
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  active      Boolean  @default(true)
+  isRoot      Boolean  @default(false) // superadministrador indeleble (usuario "administrador")
+  mustChangePassword Boolean @default(false) // forzar cambio de contraseña en el próximo login
+  // v4.4.2 (RF-100, auto-registro del portal): correo verificado. true por
+  // defecto = todos los usuarios existentes quedan verificados; solo el
+  // auto-registro con SMTP activo lo pone en false hasta confirmar el enlace.
+  emailVerified     Boolean   @default(true)
+  verifyToken       String?   @unique // token del enlace de verificación (cuid-like)
+  verifyTokenExpires DateTime? // expiración del enlace (24 h)
+  // v4.4.4 (RF-106, recuperación de contraseña): token de un solo uso del
+  // enlace "olvidé mi clave" (1 h de vigencia). Nulo cuando no hay solicitud
+  // pendiente; se limpia al consumirse (reset) o al pedir uno nuevo.
+  resetToken        String?   @unique
+  resetTokenExpires DateTime?
+  // v4.7 (RF-153, 2FA TOTP): secreto base32 del generador (TOTP RFC 6238).
+  // Solo vive aquí mientras el setup NO está confirmado; totpEnabled pasa a
+  // true tras verificar el primer código. Los códigos de respaldo se guardan
+  // como JSON de hashes SHA-256 (se muestran UNA vez, patrón de apiToken).
+  totpSecret  String?  @unique
+  totpEnabled Boolean  @default(false)
+  backupCodes String? // JSON ["sha256hex", ...] (máx 8, se consumen al usarse)
+  // v4.8 (RF-160): momento del último restablecimiento de 2FA por un admin.
+  // Reinicia el periodo de gracia SOLO para este usuario (evita el callejón
+  // sin salida: gracia vencida + factor perdido). Se limpia al activar 2FA.
+  twoFaResetAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  profile     UserProfile?  // 4FN (v3.0): datos personales/laborales 1:1
+  contacts    UserContact[] // 4FN (v3.0): teléfonos multivaluados 1:N
+
+  assignedAssets     Asset[]        @relation("AssetAssignee")
+  ticketsRequested   Ticket[]       @relation("TicketRequester")
+  ticketsAssigned    Ticket[]       @relation("TicketAssignee")
+  ticketsCreated     Ticket[]       @relation("TicketCreator")
+  ticketComments     TicketComment[]
+  ticketEvents       TicketEvent[]
+  infraItems         InfraItem[]    @relation("InfraResponsible")
+  projectsManaged    Project[]      @relation("ProjectManager")
+  tasksAssigned      Task[]
+  accessRequests     AccessRequest[] @relation("AccessRequester")
+  accessApproved     AccessRequest[] @relation("AccessApprover")
+  activityLogs       ActivityLog[]
+  notifications      Notification[]
+  teamMemberships    TeamMember[]
+  ticketAttachmentsUploaded TicketAttachment[] @relation("TicketAttachmentUploader")
+
+  chatMemberships       ChatMember[]    @relation("ChatMemberUser")
+  chatMessages          ChatMessage[]   @relation("ChatMessageAuthor")
+  chatChannelsCreated   ChatChannel[]   @relation("ChatChannelCreator")
+  // v4.8 (RF-162/163/161): registros de tiempo emitidos, aprobaciones firmadas
+  // y valoraciones de documentos de ayuda.
+  timeEntriesLogged  TicketTimeEntry[] @relation("TimeEntryUser")
+  approvalsGiven     TicketApproval[]  @relation("ApprovalApprover")
+  // v4.9 (RF-174): cronómetros de trabajo iniciados por el usuario
+  timersStarted      TicketTimer[]    @relation("TicketTimerUser")
+  helpDocFeedbacks   HelpDocFeedback[]
+  // v5.0 (RF-179, Nexobot): usuario sintético persistente. isBot excluye del
+  // login interactivo (password null), de contadores humanos y lo protege de
+  // edición/eliminación como el isRoot. botPersona: JSON {tono, idioma,
+  // autonomia} — personalidad versionada, editable en Administración.
+  isBot      Boolean  @default(false)
+  botPersona String? // JSON
+  botConversations  BotConversation[] @relation("BotConvUser")
+  botTurnsAuthored  BotTurn[]         @relation("BotTurnUser")
+  botActions        BotActionLog[]    @relation("BotActionBot")
+  botActionsApproved BotActionLog[]   @relation("BotActionApprover")
+  aiUsageLogs       AiUsageLog[]
+  // v4.5.0 (RF-123): módulos de texto creados por el usuario. Los borradores
+  // (RF-121) NO tienen relación directa: ownerId es polimórfico (usuario|equipo)
+  // y el nombre visible va desnormalizado en TicketDraft.updatedByName.
+  textModulesCreated TextModule[]
+
+  // v4.6.0 — Automatización e Integración
+  automationRulesCreated AutomationRule[]
+  macrosCreated         Macro[]
+  apiTokens             ApiToken[]
+  webhooksCreated       Webhook[]
+  recurrencesRequested  TicketRecurrence[] @relation("RecurrenceRequester")
+  recurrencesCreated    TicketRecurrence[] @relation("RecurrenceCreator")
+  scheduledReportsCreated ScheduledReport[] @relation("ReportCreator")
+  // v5.1: actor de transiciones de ciclo de vida, creador de eventos de costo
+  // y usuario que inicia conexiones remotas auditadas
+  lifecycleEventsActed   LifecycleEvent[]
+  costEventsCreated      CostEvent[]
+  remoteConnectionsMade  RemoteConnectionLog[]
+}
+
+// ============ Identidad del usuario — normalización 4FN (v3.0, RF-61) ============
+// Perfil 1:1: atributos de un solo valor por usuario, separados del login.
+model UserProfile {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName    String?   // nombres: "Ana Sofía"
+  lastName     String?   // apellidos: "Reyes López"
+  jobTitle     String?   // puesto: "Analista de Soporte"
+  employeeCode String?   // código de empleado/legajo
+  extension    String?   // extensión de la central telefónica ("1501")
+  officePhone  String?   // teléfono directo de oficina (con línea propia)
+  birthDate    DateTime?
+  hireDate     DateTime?   // fecha de ingreso a la empresa
+  language     String    @default("es")
+  timezone     String    @default("America/Guatemala")
+  // v4.5.0 (RF-122): preferencias del agente — firma insertable en respuestas,
+  // granularidad de notificaciones (JSON) e idioma de los correos que recibe.
+  // String JSON por convención del proyecto (customFields/sourceMeta) — el
+  // primitivo Json nativo no está auditado en dual-DB.
+  signature    String?   // firma multilínea del agente ("-- \nAna Reyes\nSoporte N1")
+  notifyPrefs  String?   // JSON {asignacion, comentarios, escala, resumen, usarFirma}
+  emailLanguage String?  // idioma de correos (null = hereda language)
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// Contactos multivaluados 1:N (4FN): celulares personales/corporativos, WhatsApp, etc.
+model UserContact {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String   // celular_personal | celular_corporativo | telefono_oficina | whatsapp | otro
+  value      String   // número sanitizado
+  label      String?  // etiqueta libre: "Personal", "Guardia fines de semana"...
+  isPrimary  Boolean  @default(false)
+  isWhatsApp Boolean  @default(false)
+  verifiedAt DateTime? // confirmación del número por el propio usuario
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, type, value])
+  @@index([userId])
+}
+
+model Asset {
+  id             String   @id @default(cuid())
+  code           String   @unique // AST-0001
+  type           String   // computadora | laptop | impresora | servidor | equipo_red | telefono | otro
+  brand          String?
+  model          String?
+  serialNumber   String?
+  specifications String? // JSON: CPU, RAM, disco, GPU, monitores...
+  remoteTool     String?  // (v4.0, RF-67) rustdesk | anydesk | otro
+  remoteId       String?  // (v4.0, RF-67) ID/alias de la herramienta de acceso remoto
+  osInstalls     String?  // (v4.0, RF-68) JSON: snapshot [{familyId,family,versionId,version}]
+  images         String?  // (v4.1, RF-72) JSON: [/api/files/<id>, …] hasta 5 fotos del activo (estado de entrega)
+  status         String   @default("en_uso") // en_uso | stock | mantenimiento | reparacion | baja | perdida
+  purchaseDate   DateTime?
+  purchaseCost   Float?
+  currency       String   @default("GTQ")
+  warrantyUntil  DateTime?
+  notes          String?
+  assignedToId   String?
+  assignedTo     User?    @relation("AssetAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  siteId         String?
+  site           Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  location       String? // ubicación física: oficina, rack, planta baja...
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // ---- v5.1 (RF-189) — Inventario vivo: identidad fuerte, fase de negocio y
+  // trazabilidad de fuente. El `status` operativo (en_uso/stock/…) NO cambia:
+  // lifecycleStage es la fase de negocio (compra → despliegue → retiro).
+  uuid               String?    @unique // UUID SMBIOS reportado por agente (identidad fuerte de fusión)
+  assetTag           String?    // etiqueta física del fabricante/corporativa
+  supplierId         String?    // proveedor de compra (módulo proveedores existente)
+  supplier           Supplier?  @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  invoiceRef         String?    // referencia de factura de compra
+  leaseEnd           DateTime?  // fin de arrendamiento
+  depreciationYears  Int?       // vida útil en años (depreciación lineal)
+  residualValue      Float?     // valor residual al final de la vida útil
+  lifecycleStage     String     @default("desplegado") // planificado | pedido | recibido | desplegado | retirado
+  lastInventoryAt    DateTime?  // último snapshot recibido (agente/snmp/escáner/importación)
+  inventorySource    String?    // agente | snmp | escaner | importacion | manual — última fuente de datos
+  // v5.1 (RF-200/203) — acceso remoto: combo ampliado + etiqueta libre + bóveda
+  remoteToolNote     String?    // etiqueta libre cuando remoteTool = "otro"
+  remotePasswordEnc  String?    // bóveda OPCIONAL (default null): cifrada con clave maestra, nunca en claro
+
+  tickets Ticket[]
+  tasks   Task[]
+
+  // ---- v5.1 (RF-190/194/195/197/191/192/202) — colecciones del inventario vivo
+  components        AssetComponent[]
+  softwareInstalled SoftwareInstallation[]
+  networkInterfaces NetworkInterface[]
+  inventoryAgents   AgentRegistry[]
+  snapshots         InventorySnapshot[]
+  mergesSurvived    MergeLog[] @relation("MergeSurvivor")
+  mergesAbsorbed    MergeLog[] @relation("MergeAbsorbed")
+  lifecycleEvents   LifecycleEvent[]
+  costEvents        CostEvent[]
+  remoteConnections RemoteConnectionLog[]
+}
+
+// ============ v5.1 — Inventario vivo con agentes (RF-189..198, 200..203) ============
+
+// (v5.1, RF-190) Componentes de hardware del activo como filas estructuradas:
+// reemplazo gradual del JSON Asset.specifications (migración híbrida — el JSON
+// legacy se sigue leyendo mientras se llena esta tabla desde agentes/importación).
+model AssetComponent {
+  id        String   @id @default(cuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  kind      String   // cpu | ram | disk | nic | gpu | board | psu | monitor | otro
+  name      String   // "Intel Core i7-1165G7" / "Kingston KVR24S17S8/8"
+  detail    String?  // JSON: {capacidadGb, velocidadMhz, slots, interfaz...}
+  serial    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([assetId, kind])
+}
+
+// (v5.1, RF-190) Software instalado por activo. El historial sobrevive a
+// desinstalaciones (uninstalledAt) — el agente reporta y aquí queda la huella.
+model SoftwareInstallation {
+  id            String    @id @default(cuid())
+  assetId       String
+  asset         Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  name          String
+  version       String?
+  publisher     String?
+  firstSeenAt   DateTime  @default(now())
+  lastSeenAt    DateTime  @default(now())
+  uninstalledAt DateTime? // null = sigue instalado
+
+  @@index([assetId, name])
+}
+
+// (v5.1, RF-190) Interfaces de red del activo — alimenta la fusión por MAC y
+// responde "qué IP/hostname tenía y cuándo se vio por última vez".
+model NetworkInterface {
+  id         String   @id @default(cuid())
+  assetId    String
+  asset      Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  mac        String   // normalizada: AA:BB:CC:DD:EE:FF
+  name       String?  // etiqueta de la NIC ("Ethernet", "Wi-Fi", "eno1")
+  ips        String?  // JSON: ["192.168.1.10"]
+  hostname   String?
+  lastSeenAt DateTime @default(now())
+
+  @@unique([assetId, mac])
+  @@index([mac])
+}
+
+// (v5.1, RF-194) Registro de agentes de inventario autorizados. El token plano
+// se muestra UNA sola vez al crear; en reposo solo vive su SHA-256 + prefijo.
+model AgentRegistry {
+  id            String    @id @default(cuid())
+  name          String
+  tokenHash     String    @unique
+  tokenPrefix   String    // primeros 8 caracteres para identificación visual
+  platform      String?   // windows | linux | macos
+  version       String?   // versión del script de agente que reporta
+  assetId       String?   // activo vinculado (tras la primera fusión/alta)
+  asset         Asset?    @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  lastSeenAt    DateTime? // último reporte aceptado
+  lastReportAt  DateTime?
+  blocked       Boolean   @default(false)
+  blockedReason String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  snapshots InventorySnapshot[]
+  commands  AgentCommand[]
+
+  @@index([blocked, lastSeenAt])
+}
+
+// (v5.1.4, RF-210) Registro de comandos remotos enviados a un agente de
+// inventario — auditoría inmutable: cada comando queda con quién lo envió,
+// cuándo, qué devolvió y cuánto tardó. SIN FK a User ni borrado en cascada del
+// agente: el registro debe sobrevivir a la baja del agente o del usuario
+// (mismo criterio de la bitácora de auditoría). Estados:
+//   pending → sent → done (exit 0) | failed (exit ≠ 0) | timeout (agente)
+//   pending → expirado (el agente nunca lo recogió antes de expiresAt)
+model AgentCommand {
+  id              String    @id @default(cuid())
+  agentId         String?
+  agent           AgentRegistry? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  agentName       String    // snapshot del nombre al enviar (sobrevive a la baja)
+  assetId         String?   // snapshot informativo del activo vinculado en el envío
+  assetCode       String?
+  command         String
+  timeoutSeconds  Int       @default(120) // techo de ejecución que aplica el agente
+  status          String    @default("pending")
+  requestedById   String    // userId del administrador (sin FK: registro inmutable)
+  requestedByName  String   // snapshot del nombre del administrador
+  requestedAt     DateTime  @default(now())
+  sentAt          DateTime?
+  finishedAt      DateTime?
+  durationMs      Int?
+  exitCode        Int?
+  stdout          String?
+  stderr          String?
+  expiresAt       DateTime  // ventana de recogida; vencida sin recoger → expirado
+
+  @@index([agentId, status])
+  @@index([requestedAt])
+}
+
+// (v5.1, RF-195) Snapshot crudo de cada reporte de inventario (agente/snmp/
+// escáner/importación). Payload acotado y sin credenciales; idempotente por
+// clave agentId+collectedAt para que un reintento de red no duplique datos.
+model InventorySnapshot {
+  id             String         @id @default(cuid())
+  agentId        String?
+  agent          AgentRegistry? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  assetId        String? // activo resultante (tras fusión o alta)
+  asset          Asset?         @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  source         String   // agente | snmp | escaner | importacion | manual
+  idempotencyKey String   @unique
+  payload        String   // JSON crudo acotado (sin credenciales)
+  outcome        String   // creado | fusionado | actualizado | error
+  outcomeDetail  String?  // JSON: {score, reglas, survivorId...}
+  createdAt      DateTime @default(now())
+
+  @@index([assetId, createdAt])
+  @@index([source, createdAt])
+}
+
+// (v5.1, RF-197) Auditoría reversible de fusiones de activos. El absorbido NO
+// se borra físicamente en la fusión lógica: beforeJson permite el un-merge y el
+// estado queda trazado (quién/modo auto o manual/reglas que coincidieron).
+model MergeLog {
+  id           String    @id @default(cuid())
+  survivorId   String
+  survivor     Asset     @relation("MergeSurvivor", fields: [survivorId], references: [id], onDelete: Cascade)
+  absorbedId   String
+  absorbed     Asset     @relation("MergeAbsorbed", fields: [absorbedId], references: [id], onDelete: Cascade)
+  score        Float
+  rules        String    // JSON: claves que coincidieron con sus pesos
+  mode         String    @default("auto") // auto (≥0.90) | manual (aprobada en cola)
+  reviewedById String?   // quién aprobó (modo manual) — id suelto sin FK deliberada
+  state        String    @default("aplicado") // aplicado | revertido
+  revertedAt   DateTime?
+  beforeJson   String    // estado previo del survivor para un-merge
+  createdAt    DateTime  @default(now())
+
+  @@index([survivorId, createdAt])
+  @@index([absorbedId])
+}
+
+// (v5.1, RF-191) Historial de transiciones del ciclo de vida: fase de negocio,
+// estado operativo, asignación o ubicación — con responsable, motivo, ticket
+// vinculado y costo asociado (la reparación que sale del taller).
+model LifecycleEvent {
+  id        String   @id @default(cuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  kind      String   // stage | status | asignacion | ubicacion | otro
+  fromValue String?
+  toValue   String?
+  reason    String?  // motivo de la transición
+  actorId   String?  // usuario responsable
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  ticketId  String?  // ticket vinculado
+  ticket    Ticket?  @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  cost      Float?   // costo asociado (reparación, mejora)
+  createdAt DateTime @default(now())
+
+  @@index([assetId, createdAt])
+}
+
+// (v5.1, RF-192) Eventos de costo por activo: compra, reparación, mejora,
+// contrato prorrateado, mano de obra y licencias. TCO = Σ eventos; depreciación
+// y valor en libros se CALCULAN (no se almacenan como verdad).
+model CostEvent {
+  id          String    @id @default(cuid())
+  assetId     String
+  asset       Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  kind        String    // compra | reparacion | mejora | contrato | mano_obra | licencia
+  amount      Float
+  currency    String    @default("GTQ")
+  date        DateTime  @default(now())
+  supplierId  String?
+  supplier    Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  reference   String?   // factura / OT
+  notes       String?
+  createdById String?
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+
+  @@index([assetId, date])
+}
+
+// (v5.1, RF-202) Auditoría de conexiones remotas: quién, cuándo, a qué activo,
+// con qué herramienta y desde dónde (deep link o visor web futuro).
+model RemoteConnectionLog {
+  id        String   @id @default(cuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tool      String   // rustdesk | anydesk | teamviewer | otro
+  origin    String   @default("deep_link") // deep_link | web
+  result    String   @default("iniciada") // iniciada | error
+  createdAt DateTime @default(now())
+
+  @@index([assetId, createdAt])
+}
+
+// (v4.0, RF-68) Catálogo administrable de sistemas operativos de la organización.
+// Los activos guardan un SNAPSHOT (Asset.osInstalls) al momento de la captura,
+// así el historial sobrevive a ediciones/eliminaciones del catálogo.
+model OsFamily {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  sortOrder Int         @default(0)
+  active    Boolean     @default(true)
+  versions  OsVersion[]
+
+  @@index([active, sortOrder])
+}
+
+model OsVersion {
+  id        String   @id @default(cuid())
+  familyId  String
+  family    OsFamily @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  name      String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+
+  @@unique([familyId, name])
+  @@index([familyId, active, sortOrder])
+}
+
+model Ticket {
+  id           String   @id @default(cuid())
+  code         String   @unique // TKT-0001
+  type         String   @default("incidente") // incidente | solicitud | cambio
+  category     String? // hardware | software | red | correo | sap | acceso | impresion | otro
+  title        String
+  description  String?
+  priority     String   @default("media") // critica | alta | media | baja
+  // v4.5.0 (RF-124a): ejes ITIL de la matriz de prioridad. Opcionales para no
+  // romper tickets v4.x; cuando AMBOS están presentes la prioridad se sugiere
+  // desde Setting.priority_matrix (override manual explícito siempre gana).
+  urgency      String? // baja | media | alta | critica (qué tan urgente es para el usuario)
+  impact       String? // baja | media | alta | critica (alcance del impacto en el negocio)
+  status       String   @default("abierto") // abierto | en_progreso | pendiente_usuario | resuelto | cerrado | cancelado
+  requesterId  String?
+  requester    User?    @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: SetNull)
+  // v4.4.6 (RF-118): solicitante libre cuando no hay cuenta de usuario — el
+  // agente registra a nombre de un externo (nombre+correo) y el portal público
+  // aún no tiene usuario vinculado. Denormalizado para mostrar sin JOIN extra.
+  requesterName  String?
+  requesterEmail String?
+  // v4.4.6 (RF-118): quién REGISTRÓ el ticket (≠ solicitante). Carlos recibe
+  // la llamada de Karla: createdById=Carlos, requesterId=Karla.
+  createdById String?
+  createdBy   User?    @relation("TicketCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  // v4.4.6 (RF-118): origen del registro según el rol de la sesión que creó:
+  // usuario | agente | administrador | sistema. Derivado, no editable.
+  creationType String   @default("usuario")
+  // v4.4.6 (RF-116): enlace privado del portal sin cuenta (consultar/responder
+  // UN solo ticket). Token 24 bytes hex, vigencia 180d renovada en uso.
+  accessToken     String?  @unique
+  accessExpiresAt DateTime?
+  assigneeId   String?
+  assignee     User?    @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  assetId      String?
+  asset        Asset?   @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  siteId       String?
+  site         Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  slaDueAt     DateTime?
+  firstResponseAt DateTime?
+  resolvedAt   DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // ---- Extensión estilo osTicket ----
+  helpTopicId  String?
+  helpTopic    HelpTopic? @relation(fields: [helpTopicId], references: [id], onDelete: SetNull)
+  teamId       String?
+  team         Team?      @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  source       String     @default("agente") // agente | portal | email | api | telefono | presencial | whatsapp | sistema (v4.4.6)
+  sourceMeta   String?    // JSON: { messageId, fromEmail, emailSubject }
+  customFields String?    // JSON con valores del formulario del tema de ayuda
+  lastMessageAt DateTime?
+  escalated    Boolean    @default(false)
+  escalatedAt  DateTime?
+  satisfactionRating  Int?      // 1-5
+  satisfactionComment String?
+  satisfactionAt      DateTime?
+
+  organizationId String?
+  organization   Organization? @relation("TicketOrganization", fields: [organizationId], references: [id], onDelete: SetNull)
+  issueId   String?
+  issue     Issue?  @relation(fields: [issueId], references: [id], onDelete: SetNull)
+  mergedIntoId   String?
+  mergedInto     Ticket?   @relation("TicketMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedChildren Ticket[]  @relation("TicketMerge")
+  collaborators TicketCollaborator[]
+
+  comments TicketComment[]
+  events   TicketEvent[]
+  tasks    TicketTask[]
+  presence TicketPresence[]
+  // v4.4.6 (RF-117): adjuntos del ticket (descripción y respuestas)
+  attachments TicketAttachment[]
+
+  // Chat de incidente (v3.0): canal de chat vinculado al ticket
+  chatChannels ChatChannel[]
+  // v4.5.0 (RF-121): borradores de respuesta (personales y compartidos de equipo)
+  drafts TicketDraft[]
+  // v4.8 (RF-164): jerarquía padre-hijo — un ticket maestro descompone el
+  // trabajo en sub-tickets; borrar el padre NO borra los hijos (SetNull).
+  parentId String?
+  parent   Ticket?  @relation("TicketParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children Ticket[] @relation("TicketParent")
+  // v4.8 (RF-162/165): tiempo total registrado (denormalizado, suma de
+  // TicketTimeEntry) y minutos acumulados de pausa de SLA (suma de SlaPause
+  // cerradas) para auditoría sin recalcular.
+  timeSpentMinutes Int     @default(0)
+  slaPausedMinutes  Int     @default(0)
+  // v4.8 (RF-162/163/165): colecciones del bloque ITSM avanzado.
+  timeEntries TicketTimeEntry[]
+  approvals  TicketApproval[]
+  pauses     SlaPause[]
+  // v4.9 (RF-174): cronómetros en vivo (uno activo como máx. por usuario)
+  timers     TicketTimer[]
+  // v5.0 (RF-180): conversaciones del bot con contexto en este ticket
+  botConversations BotConversation[]
+  // v5.1 (RF-191): eventos de ciclo de vida de activos vinculados al ticket
+  assetLifecycleEvents LifecycleEvent[]
+}
+
+model TicketComment {
+  id         String   @id @default(cuid())
+  ticketId   String
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body       String
+  isInternal Boolean  @default(false)
+  isSystem   Boolean  @default(false) // mensajes automáticos (auto-responder, sistema)
+  // v5.0 (RF-179): badge «IA» en el hilo cuando el comentario lo redactó el
+  // asistente (borrador asistido o respuesta L1 de Nexobot) — sin inferencias
+  // frágiles por userId.
+  isAi       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  // v4.4.6 (RF-117): adjuntos de esta respuesta
+  attachments TicketAttachment[]
+}
+
+model TicketEvent {
+  id         String   @id @default(cuid())
+  ticketId   String
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  type       String // creado | estado | asignacion | prioridad | comentario | escalamiento | sla | tarea | encuesta | correo | transferencia | equipo
+  fromValue  String?
+  toValue    String?
+  byUserId   String?
+  byUser     User?    @relation(fields: [byUserId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+}
+
+// Tareas internas del ticket (checklist, estilo osTicket)
+model TicketTask {
+  id        String    @id @default(cuid())
+  ticketId  String
+  ticket    Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  title     String
+  done      Boolean   @default(false)
+  doneAt    DateTime?
+  dueAt     DateTime?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+}
+
+// Presencia de agentes viendo el ticket (detección de colisión, estilo osTicket)
+model TicketPresence {
+  id         String   @id @default(cuid())
+  ticketId   String
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sessionId  String   // identificador de pestaña/navegador
+  userName   String   // nombre visible del agente
+  lastSeenAt DateTime @updatedAt
+
+  @@unique([ticketId, sessionId])
+}
+
+// Temas de ayuda: enrutan tickets a departamento/prioridad/SLA (estilo osTicket)
+model HelpTopic {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  active       Boolean  @default(true)
+  isPublic     Boolean  @default(true) // visible en el portal del cliente
+  departmentId String?
+  priority     String   @default("media")
+  slaPlanId    String?
+  slaPlan      SlaPlan? @relation(fields: [slaPlanId], references: [id], onDelete: SetNull)
+  autoRespond  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  formFields   String?  // JSON: [{key,label,type,required,options[]}]
+  tickets      Ticket[]
+  emailInboxes EmailInbox[]
+  textModules  TextModule[] // v4.5.0 (RF-123): visibilidad de módulos por tema
+  recurrences  TicketRecurrence[] // v4.6.0 (RF-138)
+}
+
+// Planes SLA con período de gracia y escalamiento automático
+model SlaPlan {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  graceHours  Int     @default(24)
+  escalate    Boolean @default(true) // escalar prioridad al vencer
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+  schedule    String? // JSON: {"timezone":"America/Guatemala","days":[1,2,3,4,5],"start":"08:00","end":"17:00","holidays":["2026-01-01"]}
+  helpTopics  HelpTopic[]
+}
+
+// Equipos de agentes
+model Team {
+  id        String   @id @default(cuid())
+  name      String
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members TeamMember[]
+  tickets Ticket[]
+}
+
+model TeamMember {
+  id     String @id @default(cuid())
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+}
+
+// Respuestas guardadas (canned responses)
+model CannedResponse {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Filtros de tickets: reglas → acciones automáticas sobre tickets entrantes
+model TicketFilter {
+  id        String   @id @default(cuid())
+  name      String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  rules     String   // JSON: [{field,op,value}] · field: fromEmail|subject|body · op: contiene|igual|comienza|termina|regex|no_contiene
+  actions   String   // JSON: {priority?,departmentId?,teamId?,assigneeId?,helpTopicId?,reject?}
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Bandejas de correo configurables (webhook, IMAP, POP3)
+model EmailInbox {
+  id          String    @id @default(cuid())
+  name        String
+  email       String
+  protocol    String    @default("webhook") // webhook | imap | pop3
+  server      String?
+  port        Int?
+  username    String?
+  passwordEnc String?
+  pollMinutes Int       @default(5)
+  helpTopicId String?
+  helpTopic   HelpTopic? @relation(fields: [helpTopicId], references: [id], onDelete: SetNull)
+  active      Boolean   @default(true)
+  lastFetchAt DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// Bitácora de correos recibidos (dedupe por messageId)
+model EmailLog {
+  id          String   @id @default(cuid())
+  messageId   String?  @unique
+  fromEmail   String
+  fromName    String?
+  toEmail     String?
+  subject     String
+  bodyPreview String?
+  status      String   @default("recibido") // recibido | procesado | rechazado | duplicado | error
+  ticketId    String?
+  error       String?
+  createdAt   DateTime @default(now())
+}
+
+// Notificaciones salientes (auto-respuestas, alertas, encuestas)
+model NotificationLog {
+  id        String   @id @default(cuid())
+  type      String // autorespuesta | mensaje | asignacion | estado | sla_vencido | escalamiento | encuesta
+  toEmail   String
+  subject   String
+  body      String
+  ticketId  String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Notificaciones internas in-app (campana del topbar) — v2.2
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // ticket_nuevo | ticket_asignado | ticket_transferido | ticket_escalado | ticket_comentario | ticket_resuelto | encuesta_pendiente | seguridad | sistema
+  title     String
+  body      String?
+  link      String? // destino interno, p.ej. "tickets:TKT-0012"
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read, createdAt])
+  @@index([createdAt])
+}
+
+// Catálogo multimoneda (GTQ, USD, EUR + resto del mundo, gestionable desde administración)
+model Currency {
+  id        String   @id @default(cuid())
+  code      String   @unique // ISO 4217: GTQ, USD, EUR...
+  name      String
+  symbol    String
+  rate      Float    @default(1) // tasa de cambio referencial frente a la moneda base
+  decimals  Int      @default(2)
+  isDefault Boolean  @default(false)
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model InfraItem {
+  id                 String   @id @default(cuid())
+  name               String
+  kind               String   @default("servidor") // servidor | vm | almacenamiento | equipo_red | base_datos | aplicacion | servicio | dominio | certificado | dns | hosting | nube | enlace
+  environment        String   @default("produccion") // produccion | staging | desarrollo
+  criticality        String   @default("media") // critica | alta | media | baja
+  status             String   @default("operativo") // operativo | degradado | caido | mantenimiento | retirado
+  host               String?
+  ipAddress          String?
+  provider           String?
+  version            String?
+  responsibleUserId  String?
+  responsibleUser    User?    @relation("InfraResponsible", fields: [responsibleUserId], references: [id], onDelete: SetNull)
+  supplierId         String?
+  supplier           Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  siteId             String?
+  site               Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  parentId           String?
+  parent             InfraItem?  @relation("InfraDependency", fields: [parentId], references: [id], onDelete: SetNull)
+  children           InfraItem[] @relation("InfraDependency")
+  certificateExpiresAt DateTime?
+  lastBackupAt       DateTime?
+  recoveryProcedure  String? // procedimiento de recuperación
+  notes              String?
+  config             String? // JSON libre
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  tasks Task[]
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  code        String   @unique // PRJ-0001
+  name        String
+  description String?
+  status      String   @default("planificacion") // planificacion | activo | en_pausa | completado | cancelado
+  priority    String   @default("media") // critica | alta | media | baja
+  managerId   String?
+  manager     User?    @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  startDate   DateTime?
+  endDate     DateTime?
+  progress    Int      @default(0) // 0-100
+  siteId      String?
+  site        Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // --- v4.2 Planificación ---
+  workingDays      String    @default("1,2,3,4,5") // días laborables ISO (1=lunes)
+  holidays         String?   // JSON array de fechas ISO "YYYY-MM-DD"
+  budgetBAC        Float?    // presupuesto total declarado (EVM v4.3; BAC operativo = Σ Task.budgetCost)
+  hourlyRate       Float?    // EVM v4.3: tarifa h-hombre para AC = hoursSpent × tarifa cuando Task.actualCost es null
+  baselineLockedAt DateTime?
+
+  tasks        Task[]
+  dependencies TaskDependency[]
+}
+
+model Task {
+  id            String   @id @default(cuid())
+  title         String
+  description   String?
+  type          String   @default("tarea") // tarea | mantenimiento_preventivo | respaldo | prueba_restauracion | parcheo | revision_seguridad
+  status        String   @default("pendiente") // pendiente | en_progreso | hecha | bloqueada | cancelada
+  priority      String   @default("media") // critica | alta | media | baja
+  assigneeId    String?
+  assignee      User?    @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  dueDate       DateTime?
+  completedAt   DateTime?
+  hoursSpent    Float?
+  recurrence    String   @default("unica") // unica | diaria | semanal | mensual | trimestral | semestral | anual
+  projectId     String?
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  assetId       String?
+  asset         Asset?   @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  infraItemId   String?
+  infraItem     InfraItem? @relation(fields: [infraItemId], references: [id], onDelete: SetNull)
+  siteId        String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // --- v4.2 Planificación (Gantt/CPM) ---
+  durationValue  Float?    // magnitud de duración (junto a durationUnit)
+  durationUnit   String?   @default("dias") // horas | dias | semanas
+  actualStart    DateTime? // inicio real (cuando pasó a en_progreso)
+  progressPct    Int       @default(0) // 0-100 avance de la tarea
+  isMilestone    Boolean   @default(false) // hito: duración 0, rombo en Gantt
+  parentId       String?   // WBS: tarea padre
+  parent         Task?     @relation("Wbs", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Task[]    @relation("Wbs")
+  baselineStart  DateTime? // línea base plan congelado
+  baselineFinish DateTime?
+  constraintType String?   // asap | alap | no_iniciar_antes | no_terminar_despues
+  constraintDate DateTime?
+  predecessors   TaskDependency[] @relation("Pred")
+  successors     TaskDependency[] @relation("Succ")
+
+  // --- v4.3 PERT/EVM (SPEC v4.3 F5/F6) ---
+  optimistic  Float? // PERT: duración optimista (misma unidad que durationValue)
+  mostLikely  Float? // PERT: duración más probable
+  pessimistic Float? // PERT: duración pesimista
+  budgetCost  Float? // EVM: costo presupuestado de la tarea (h-hombre o quetzales)
+  actualCost  Float? // EVM: costo real incurrido (si null → hoursSpent × Project.hourlyRate)
+
+  @@index([parentId])
+}
+
+/// Arista tipada del grafo de tareas de un mismo proyecto (v4.2 Gantt/CPM)
+model TaskDependency {
+  id            String @id @default(cuid())
+  predecessorId String
+  predecessor   Task   @relation("Pred", fields: [predecessorId], references: [id], onDelete: Cascade)
+  successorId   String
+  successor     Task   @relation("Succ", fields: [successorId], references: [id], onDelete: Cascade)
+  type          String @default("FS") // FS | SS | FF | SF
+  lagDays       Int    @default(0) // puede ser negativo (adelanto)
+  projectId     String // denormalizado para consultas por proyecto
+  project       Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([predecessorId, successorId, type])
+  @@index([projectId])
+}
+
+model AccessRequest {
+  id             String   @id @default(cuid())
+  type           String   @default("alta") // alta | modificacion | baja
+  systemName     String // SAP Business One, Outlook, ERP...
+  justification  String?
+  status         String   @default("pendiente") // pendiente | aprobada | rechazada | implementada
+  requesterId    String?
+  requester      User?    @relation("AccessRequester", fields: [requesterId], references: [id], onDelete: SetNull)
+  approvedById   String?
+  approvedBy     User?    @relation("AccessApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  implementedAt  DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   @default("hardware") // hardware | software | internet | servicios
+  contactName String?
+  email     String?
+  phone     String?
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contracts Contract[]
+  licenses  License[]
+  infraItems InfraItem[]
+  // v5.1 (RF-189/192): activos comprados al proveedor y eventos de costo
+  assetsSupplied Asset[]
+  costEvents     CostEvent[]
+}
+
+model Contract {
+  id             String   @id @default(cuid())
+  supplierId     String?
+  supplier       Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  name           String
+  type           String   @default("servicio") // licencia | soporte | garantia | servicio | internet
+  contractNumber String?
+  startDate      DateTime?
+  endDate        DateTime?
+  cost           Float?
+  currency       String   @default("GTQ")
+  billingCycle   String   @default("anual") // unico | mensual | anual
+  autoRenew      Boolean  @default(false)
+  status         String   @default("activo") // activo | vencido | cancelado
+  nextRenewalAt  DateTime?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  licenses License[]
+}
+
+model License {
+  id           String   @id @default(cuid())
+  softwareName String
+  type         String   @default("por_dispositivo") // por_dispositivo | por_usuario | volumen | open_source
+  totalSeats   Int      @default(1)
+  usedSeats    Int      @default(0)
+  purchaseDate DateTime?
+  expiresAt    DateTime?
+  cost         Float?
+  currency     String   @default("GTQ")
+  supplierId   String?
+  supplier     Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  contractId   String?
+  contract     Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  entity      String // ticket | asset | user | contract...
+  entityId    String
+  entityLabel String? // título o nombre legible
+  action      String // creado | actualizado | eliminado | estado
+  details     String? // JSON {campo: {de, a}}
+  byUserId    String?
+  byUser      User?    @relation(fields: [byUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+// ============ Extensión osTicket (clásico + 2.0) ============
+
+// Organizaciones (estilo osTicket orgs): agrupa usuarios/clientes
+model Organization {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  account   String?  // nº de cuenta/cliente
+  taxId     String?  // (v4.1.1, RF-76) identificación tributaria (NIT/CIF/RFC… según país)
+  country   String?  // (v4.1.1, RF-76) ISO 3166-1 alpha-2 — decide la etiqueta del taxId
+  phone     String?
+  email     String?
+  website   String?
+  notes     String?
+  active    Boolean  @default(true)
+  // v4.9 (RF-175): presupuesto mensual de consumo de API (en la moneda de
+  // facturación configurada; null = sin presupuesto). Rollup del informe de
+  // uso por organización y alertas 80/100 % a sus admins.
+  presupuestoMensual Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  tickets   Ticket[] @relation("TicketOrganization")
+  addresses OrgAddress[]
+}
+
+// (v4.1.1, RF-76) Direcciones de la organización — hecho multivaluado en tabla
+// propia (4FN): matriz, fiscal, sucursales, almacenes…
+model OrgAddress {
+  id         String       @id @default(cuid())
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  label      String       // "Matriz", "Fiscal", "Sucursal"…
+  line1      String       // calle/avenida y número
+  line2      String?      // zona/colonia/piso/interior
+  city       String?
+  state      String?      // departamento/estado/provincia
+  postalCode String?
+  country    String?      // ISO 3166-1 alpha-2
+  isDefault  Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([orgId])
+}
+
+// Base de conocimiento (estilo osTicket FAQ/KB)
+model KbCategory {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  icon        String? // nombre de icono lucide opcional
+  isPublic    Boolean @default(true)
+  sortOrder   Int     @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  articles KbArticle[]
+}
+
+model KbArticle {
+  id         String   @id @default(cuid())
+  title      String
+  summary    String?
+  body       String   // markdown/texto
+  categoryId String?
+  category   KbCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  status     String   @default("borrador") // borrador | publicado
+  featured   Boolean  @default(false)
+  views      Int      @default(0)
+  tags       String?  // CSV
+  createdAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Issues / gestión de incidentes (osTicket 2.0 Status Page)
+model Issue {
+  id          String   @id @default(cuid())
+  code        String   @unique // ISS-0001
+  title       String
+  description String?
+  status      String   @default("investigando") // investigando | identificado | monitoreando | resuelto
+  severity    String   @default("media") // critica | alta | media | baja
+  impact      String?  // descripción de impacto/usuarios afectados
+  services    String?  // JSON: [{name, status}] servicios afectados
+  startedAt   DateTime @default(now())
+  resolvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  updates IssueUpdate[]
+  tickets Ticket[]
+}
+
+model IssueUpdate {
+  id        String   @id @default(cuid())
+  issueId   String
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  status    String   // investigando | identificado | monitoreando | resuelto
+  message   String
+  createdAt DateTime @default(now())
+}
+
+// Vistas guardadas (osTicket 2.0 View Builder)
+model SavedView {
+  id        String   @id @default(cuid())
+  name      String
+  entity    String   @default("ticket") // ticket (futuro: task, user)
+  filters   String   // JSON {q?,status?,priority?,siteId?,departmentId?,assigneeId?,source?,overdue?}
+  columns   String   // JSON [key] subset of allowed columns
+  sortBy    String   @default("createdAt")
+  sortDir   String   @default("desc")
+  isShared  Boolean  @default(true)
+  userId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Plantillas de correo editables (estilo osTicket email templates)
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  type      String   @unique // autorespuesta | asignacion | estado | sla_vencido | encuesta
+  name      String
+  subject   String
+  body      String   // soporta variables {{ticket.code}} {{ticket.title}} {{user.name}} {{portal_url}} {{sla.dueAt}}
+  active    Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+// Reglas de baneo de remitentes (estilo osTicket banlist)
+model BanRule {
+  id        String   @id @default(cuid())
+  type      String   @default("email") // email | dominio | asunto
+  pattern   String
+  reason    String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// Configuración de marca/personalización (key-value, estilo osTicket)
+model Setting {
+  key       String   @id
+  value     String   // texto, hex color o data-URL de logo
+  updatedAt DateTime @updatedAt
+}
+
+// Colaboradores CC de un ticket (estilo osTicket thread collaborators)
+model TicketCollaborator {
+  id        String  @id @default(cuid())
+  ticketId  String
+  ticket    Ticket  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  createdAt DateTime @default(now())
+
+  @@unique([ticketId, email])
+}
+
+// ============ Chat interno en tiempo real (v3.0, RF-63 — plan NEXOTI-PLAN-CHAT.md) ============
+
+model ChatChannel {
+  id            String    @id @default(cuid())
+  name          String    // "Soporte Nivel 2", "Soporte · Ana Reyes"
+  kind          String    @default("equipo") // equipo | directo | incidente
+  directKey     String?   @unique // pares directos "uIdA:uIdB" (orden lexicográfico) o "support:{userId}" del portal
+  ticketId      String?   // si kind == incidente
+  ticket        Ticket?   @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  createdById   String?
+  createdBy     User?     @relation("ChatChannelCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  lastMessageAt DateTime? // ordena la lista de canales sin COUNT
+  active        Boolean   @default(true) // archivado: no aparece en la lista, histórico conservado
+  createdAt     DateTime  @default(now())
+
+  members  ChatMember[]
+  messages ChatMessage[]
+  // v5.0 (RF-180): conversaciones del bot ancladas a este canal
+  botConversations BotConversation[]
+}
+
+model ChatMember {
+  id         String      @id @default(cuid())
+  channelId  String
+  channel    ChatChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User        @relation("ChatMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  role       String      @default("miembro") // admin | miembro (admin = puede añadir/expulsar)
+  joinedAt   DateTime    @default(now())
+  lastReadAt DateTime?   // no leídos = COUNT mensajes > lastReadAt
+
+  @@unique([channelId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String       @id @default(cuid())
+  channelId String
+  channel   ChatChannel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String?     // null = mensaje de un usuario eliminado (se conserva el cuerpo)
+  user      User?       @relation("ChatMessageAuthor", fields: [userId], references: [id], onDelete: SetNull)
+  body      String       // sanitizado, máx 4000 chars
+  clientRef String?      // idempotencia: dedupe de reenvíos tras reconexión
+  seq       Int?         // secuencia por canal (asignada en la transacción)
+    // v5.0 (RF-179): mensaje redactado por el asistente IA (Nexobot) — badge
+  // «IA» en la burbuja; la autoría sigue siendo un User real (isBot=true).
+  isAi      Boolean      @default(false)
+  editedAt  DateTime?
+  deletedAt DateTime?    // soft-delete: la UI muestra "mensaje eliminado"
+  createdAt DateTime     @default(now()) // timestamp de SERVIDOR (orden canónico)
+
+  attachments ChatAttachment[]
+
+  @@index([channelId, createdAt])
+  @@index([channelId, seq])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+model ChatAttachment {
+  id          String       @id @default(cuid())
+  messageId   String
+  message     ChatMessage  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  filename    String       // nombre original SANITIZADO (para mostrar/descargar)
+  mimeType    String       // verificado contra allowlist + magic bytes
+  sizeBytes   Int
+  storagePath String       // relativo a db/uploads/chat/ — JAMÁS con ".."
+  checksum    String       // sha256 hex (integridad + dedupe)
+  scanStatus  String       @default("pendiente") // pendiente | limpio | infectado | error
+  scanResult  String?
+  createdAt   DateTime     @default(now())
+
+  @@index([messageId])
+}
+
+// (v4.1, RF-72/73) Imágenes subidas (fotos de activos y editor Markdown/KB).
+// El contenido vive en db/uploads/images/ (filesystem, direccionado por sha256
+// — ver decisions.md v4.1 y download/NEXOTI-ADR-IMAGENES.md); aquí SOLO metadatos:
+// la BD se mantiene liviana y los archivos son inmutables y cacheables por siempre.
+// v4.4.6 (RF-117): también documentos del portal (pdf/doc/xls/…) en storage "files".
+model Upload {
+  id           String   @id @default(cuid())
+  filename     String   // nombre original saneado (mostrar/descargar)
+  mime         String   // image/* (magic bytes) o application/pdf, text/plain… (v4.4.6)
+  size         Int      // bytes del archivo optimizado almacenado
+  width        Int?
+  height       Int?
+  path         String   @unique // relativa a la raíz de su storage (ab/cd/<sha256>.<ext>)
+  thumbPath    String?  // miniatura 320px webp (solo imágenes); null = servir la original
+  sha256       String   @unique // identidad de contenido: dedupe global + ETag HTTP
+  storage      String   @default("images") // images (pipeline sharp) | files (documentos genéricos)
+  uploadedById String?  // userId del staff que subió (trazabilidad; null = portal anónimo)
+  createdAt    DateTime @default(now())
+
+  ticketAttachments TicketAttachment[] @relation("TicketAttachmentUpload")
+
+  @@index([createdAt])
+}
+
+// v4.4.6 (RF-117): adjuntos de tickets — enlace con el archivo subido. La
+// descripción del ticket y cada respuesta pueden llevar archivos; se crean
+// desde el portal (con o sin cuenta) y se ven en la consola del agente.
+model TicketAttachment {
+  id           String   @id @default(cuid())
+  ticketId     String
+  ticket       Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  uploadId     String
+  upload       Upload   @relation("TicketAttachmentUpload", fields: [uploadId], references: [id], onDelete: Cascade)
+  commentId    String? // null = adjunto de la descripción; si no, la respuesta que lo adjuntó
+  comment      TicketComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  uploadedById String? // quién subió el archivo (null = anónimo del portal)
+  uploadedBy   User?    @relation("TicketAttachmentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@unique([ticketId, uploadId])
+  @@index([commentId])
+}
+
+// v4.5.0 (RF-121): borrador de respuesta de un ticket. Dos ámbitos:
+// - personal (ownerKind="usuario", ownerId=userId): autosave del compositor,
+//   restaurable desde cualquier navegador (vive en BD, no localStorage).
+// - equipo (ownerKind="equipo", ownerId=teamId): borrador compartido para QA
+//   entre agentes antes de enviar (patrón Zammad shared drafts).
+// La unicidad compuesta hace el upsert idempotente por (ticket, ámbito, dueño).
+model TicketDraft {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ownerKind String // usuario | equipo
+  ownerId   String // userId o teamId según ownerKind
+  body      String
+  updatedByName String? // nombre para mostrar del último editor (cache denormalizada)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([ticketId, ownerKind, ownerId])
+  @@index([ownerKind, ownerId])
+}
+
+// v4.5.0 (RF-123): módulos de texto "::" — fragmentos insertables al teclear
+// ::keyword en los compositores (ticket y chat). Visibilidad: global (sin
+// depto/tema), por departamento o por tema de ayuda (patrón Zammad text modules).
+model TextModule {
+  id            String   @id @default(cuid())
+  keyword       String   @unique // slug 2-24 chars, sin espacios: "saludo", "reset-clave"
+  title         String
+  body          String
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  helpTopicId   String?
+  helpTopic     HelpTopic? @relation(fields: [helpTopicId], references: [id], onDelete: SetNull)
+  active        Boolean  @default(true)
+  createdById   String?
+  createdBy     User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([departmentId])
+  @@index([helpTopicId])
+}
+
+// (v4.5.1, RF-127) Auditoría del sistema de ayuda: eventos sobre documentos
+// (cambios de estado, sincronizaciones). Los documentos viven en disco
+// (docs/ayuda) — la BD SOLO audita; el registro no se persiste.
+model HelpDocEvent {
+  id              String    @id @default(cuid())
+  docId           String    // id del documento (ej. modulo.tickets)
+  accion          String    // cambio_estado | sincronizado | creado
+  estadoAnterior  String?   // borrador | publicado | desactualizado
+  estadoNuevo     String?
+  actorId         String?
+  actorName       String?   // denormalizado para el historial sin join
+  detalle         String?   // nota opcional del operador
+  createdAt       DateTime  @default(now())
+
+  @@index([docId, createdAt])
+  @@index([createdAt])
+}
+
+// ============ v4.6.0 — Automatización e Integración (RF-134..142) ============
+
+// (RF-134) Regla de automatización: disparador + condiciones + acciones sobre
+// eventos del ticket. La ejecución es server-side (emitTicketEvent) y cada
+// corrida deja AutomationLog (trazabilidad completa, estilo Pipedrive/osTicket).
+model AutomationRule {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  enabled     Boolean  @default(true)
+  orden       Int      @default(0) // ejecución ascendente cuando varias reglas emparejan
+  trigger     String // ticket_creado | ticket_actualizado | comentario_agregado | sla_vencido
+  conditions  Json // [{ campo, op: es|no_es|contiene, valor }] — todas deben cumplirse
+  actions     Json // [{ tipo, valor }] máx 10 — ver src/lib/nexoti/automation/types.ts
+  runCount    Int      @default(0)
+  lastRunAt   DateTime?
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  logs AutomationLog[]
+
+  @@index([enabled, trigger, orden])
+}
+
+// (RF-134) Bitácora de ejecución: una fila por regla ejecutada (éxito o error).
+// ruleName denormalizado para que el historial sobreviva al borrado de la regla.
+model AutomationLog {
+  id                String   @id @default(cuid())
+  ruleId            String
+  rule              AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  ruleName          String
+  evento            String
+  ticketCode        String?
+  ticketId          String?
+  accionesAplicadas Json
+  ok                Boolean
+  error             String?
+  duracionMs        Int      @default(0)
+  createdAt         DateTime @default(now())
+
+  @@index([ruleId, createdAt])
+  @@index([createdAt])
+}
+
+// (RF-135) Macro: conjunto de acciones reutilizables aplicables en lote desde
+// la cola (estado/prioridad/asignar/equipo/nota). Distinta de TextModule:
+// el módulo inserta TEXTO, la macro ejecuta ACCIONES.
+model Macro {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  description  String?
+  acciones     Json // [{ tipo, valor }] — repertorio lote (sin round-robin/notificar)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdById  String?
+  createdBy    User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// (RF-136) Token de API personal: autenticación Bearer para integraciones.
+// Solo se guarda el hash SHA-256 (el valor completo se muestra UNA vez al
+// crear). El token actúa como su dueño: hereda el rol y el scope lo ESTRECHA.
+model ApiToken {
+  id        String    @id @default(cuid())
+  name      String
+  prefix    String // primeros 12 chars del token: "nexoti_ab12…"
+  tokenHash String    @unique
+  scopes    Json // ["tickets:read", ...]
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastUsedAt DateTime?
+  expiresAt DateTime?
+  revokedAt DateTime?
+  // v4.7 (RF-156, cuota de uso): límite propio de peticiones por minuto
+  // (null = límite global 120/min); cuota mensual de llamadas (null = sin
+  // cuota); contador de consumo con ventana mensual que se reinicia al vencer.
+  rateLimitPerMin Int? // 1..600
+  quotaMonthly    Int? // >= 1 llamada/mes (null = ilimitado)
+  usageCount      Int    @default(0)
+  usageWindowStart DateTime?
+  // v4.8 (RF-166): historial mensual de consumo para el informe de facturación
+  // (ApiToken.usageCount solo conserva la ventana vigente).
+  usages ApiUsageMonthly[]
+  // v4.9 (RF-176): analítica de consumo por endpoint (ruta normalizada)
+  endpointUsages ApiUsageEndpoint[]
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// (RF-137) Webhook saliente: notifica a sistemas externos los eventos del
+// ticket con firma HMAC-SHA256 en X-Nexoti-Signature (verifiable por el receptor).
+model Webhook {
+  id          String   @id @default(cuid())
+  name        String
+  url         String
+  secret      String // 32 hex autogenerado (editable/copiable)
+  events      Json // ["ticket.created", ...]
+  enabled     Boolean  @default(true)
+  description String?
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  deliveries WebhookDelivery[]
+}
+
+// (RF-137) Intento de entrega de un webhook: pendiente → entregado|fallido,
+// con reintentos (máx 5, backoff 1-2-4-8-16 min) desde los trabajos programados.
+model WebhookDelivery {
+  id              String    @id @default(cuid())
+  webhookId       String
+  webhook         Webhook   @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  evento          String
+  ticketCode      String?
+  status          String // pendiente | entregado | fallido
+  attempts        Int       @default(0)
+  responseStatus  Int?
+  responseSnippet String?   // primeros 300 chars de la respuesta
+  deliveredAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([webhookId, createdAt])
+  @@index([status, attempts])
+}
+
+// (RF-138) Plantilla de ticket recurrente: el trabajo programado crea un
+// ticket nuevo por cada recurrencia activa vencida (inventario mensual,
+// respaldo trimestral...). No se reprograma si falla la creación (se reintenta
+// en el siguiente ciclo con el mismo nextRunAt).
+model TicketRecurrence {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  type         String // incidente | solicitud | cambio
+  category     String?
+  priority     String // critica | alta | media | baja
+  requesterId  String
+  requester    User     @relation("RecurrenceRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  helpTopicId  String?
+  helpTopic    HelpTopic? @relation(fields: [helpTopicId], references: [id], onDelete: SetNull)
+  siteId       String?
+  site         Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  frecuencia   String // semanal | quincenal | mensual | trimestral | anual
+  nextRunAt    DateTime
+  lastRunAt    DateTime?
+  lastTicketCode String?
+  activo       Boolean  @default(true)
+  createdById  String?
+  createdBy    User?    @relation("RecurrenceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([activo, nextRunAt])
+}
+
+// (RF-139) Reporte programado: envío periódico por correo de los informes de
+// la mesa (resumen diario, rendimiento, SLA, backlog) sin entrar a la consola.
+model ScheduledReport {
+  id           String    @id @default(cuid())
+  name         String    @unique
+  reportType   String // resumen | agentes | sla | backlog
+  frecuencia   String // diaria | semanal | mensual
+  hora         Int       @default(8) // 0-23, hora local del servidor
+  destinatarios Json // ["correo@ejemplo.com", ...] 1-10
+  enabled      Boolean   @default(true)
+  lastRunAt    DateTime?
+  nextRunAt    DateTime
+  createdById  String?
+  createdBy    User?     @relation("ReportCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([enabled, nextRunAt])
+}
+
+// ============ v4.8.0 — ITSM avanzado, confianza dura y facturación (RF-159..168) ============
+
+// (RF-162) Registro de tiempo trabajado por ticket: entrada manual de minutos
+// (1-1440) con descripción opcional. El total vive denormalizado en
+// Ticket.timeSpentMinutes y se recalcula al borrar entradas.
+model TicketTimeEntry {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId    String? // quién registró el tiempo (null = sistema/automatización)
+  user      User?    @relation("TimeEntryUser", fields: [userId], references: [id], onDelete: SetNull)
+  minutes   Int // 1..1440
+  trabajo   String? // descripción del trabajo realizado (≤ 500)
+  fecha     DateTime @default(now()) // momento del trabajo (retrocompatible)
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+// (RF-163) Solicitud de aprobación asociada a un ticket (p.ej. cambios). El
+// aprobador decide (aprobado/rechazado) con comentario opcional; cada decisión
+// queda en TicketEvent y notifica al asignado.
+model TicketApproval {
+  id         String    @id @default(cuid())
+  ticketId   String
+  ticket     Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  approverId String
+  approver   User      @relation("ApprovalApprover", fields: [approverId], references: [id], onDelete: Cascade)
+  estado     String    @default("pendiente") // pendiente | aprobado | rechazado
+  comentario String? // ≤ 500 (solicitud o decisión)
+  decidedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  // v4.9 (RF-173): nivel en la cadena de aprobación (1..5, default 1 = como
+  // v4.8). Mismo orden = aprobadores paralelos del nivel: el nivel se completa
+  // cuando TODOS aprueban y se detiene si UNO rechaza. Una aprobación solo es
+  // decidible si no hay pendientes (ni rechazos) de niveles inferiores.
+  orden      Int       @default(1)
+
+  @@index([ticketId])
+  @@index([ticketId, orden])
+  @@index([approverId, estado])
+}
+
+// (RF-165) Pausa del SLA: congela el vencimiento de un ticket mientras está
+// activa (endedAt null). Al reanudar, slaDueAt se extiende por los minutos
+// pausados y el acumulado vive en Ticket.slaPausedMinutes.
+model SlaPause {
+  id        String    @id @default(cuid())
+  ticketId  String
+  ticket    Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  motivo    String // ≤ 200
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  @@index([ticketId])
+  @@index([ticketId, endedAt])
+}
+
+// (RF-161) Valoración de un documento de ayuda: «¿te sirvió?» (utile/no) con
+// comentario opcional. Un voto por usuario y documento (actualizable); los
+// anónimos no existen — exige sesión de consola.
+model HelpDocFeedback {
+  id         String   @id @default(cuid())
+  docId      String // id del documento (ej. modulo.tickets)
+  util       Boolean
+  comentario String? // ≤ 1000
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([docId, userId])
+  @@index([docId])
+  @@index([createdAt])
+}
+
+// (RF-166/167) Consumo mensual de un token de API: una fila por token y mes
+// (primer día del mes). El write-through de api-auth.ts incrementa
+// usageCount (ventana vigente) y esta tabla (historial) en la misma pasada.
+model ApiUsageMonthly {
+  id        String   @id @default(cuid())
+  tokenId   String
+  token     ApiToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  mes       DateTime // primer día del mes (UTC) — clave de agrupación
+  llamadas  Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([tokenId, mes])
+  @@index([mes])
+}
+
+// (v4.9, RF-174) Cronómetro de trabajo en vivo: intervalo abierto por
+// ticket+usuario (único). Al detener se convierte en TicketTimeEntry (1..1440
+// min) y suma al total denormalizado — el registro manual sigue existiendo.
+model TicketTimer {
+  id        String    @id @default(cuid())
+  ticketId  String
+  ticket    Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation("TicketTimerUser", fields: [userId], references: [id], onDelete: Cascade)
+  startedAt DateTime  @default(now())
+  stoppedAt DateTime? // null = corriendo
+  stoppedMinutes Int? // minutos registrados al detener (1..1440)
+  createdAt DateTime  @default(now())
+
+  @@unique([ticketId, userId])
+  @@index([userId, stoppedAt])
+}
+
+// (v4.9, RF-176) Consumo por endpoint y mes: una fila por token+mes+ruta+método.
+// Ruta NORMALIZADA (segmentos > 20 chars → ":id", tope 200) para agrupar los
+// handlers dinámicos. `llamadas` = autorizadas (consistente con ApiUsageMonthly);
+// `errores` = rechazos conocidos dentro de validateApiToken (rate/cuota/rol).
+model ApiUsageEndpoint {
+  id        String   @id @default(cuid())
+  tokenId   String
+  token     ApiToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  mes       DateTime // primer día del mes (UTC)
+  ruta      String // ≤ 200, normalizada
+  metodo    String // GET | POST | PATCH | PUT | DELETE
+  llamadas  Int      @default(0)
+  errores   Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([tokenId, mes, ruta, metodo])
+  @@index([mes, llamadas])
+}
+
+// ============================================================
+// v5.0 — MCP, capa IA y Nexobot (NEXOTI-SPEC-v5.0.md, RF-177..185)
+// Análisis fuente: download/NEXOTI-ANALISIS-v5-MCP-NEXOBOT.md (§6)
+// Cambios 100% aditivos; paridad con schema.mariadb.prisma por db:sync.
+// ============================================================
+
+// v5.0 (RF-180): trazabilidad de diálogos del bot — una conversación por
+// canal+usuario (asistente interno o L1 del portal), con turnos en BotTurn.
+model BotConversation {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation("BotConvUser", fields: [userId], references: [id], onDelete: Cascade)
+  channelId   String?
+  channel     ChatChannel? @relation(fields: [channelId], references: [id], onDelete: SetNull)
+  ticketId    String?
+  ticket      Ticket?      @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  mode        String       @default("asistente") // asistente | l1
+  status      String       @default("activa") // activa | escalada | cerrada
+  createdAt   DateTime     @default(now())
+  closedAt    DateTime?
+
+  turns BotTurn[]
+
+  @@index([userId, status])
+  @@index([channelId])
+}
+
+// v5.0 (RF-180): un turno por intervención (entrada del usuario, respuesta
+// del bot, mensaje de sistema). toolCalls: JSON con las herramientas MCP
+// usadas por el turno (dogfooding verificable).
+model BotTurn {
+  id             String         @id @default(cuid())
+  conversationId String
+  conversation   BotConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String? // autor humano del turno (null = sistema)
+  user           User?          @relation("BotTurnUser", fields: [userId], references: [id], onDelete: SetNull)
+  role           String // usuario | bot | sistema
+  content        String // cuerpo del turno (≤ 8000)
+  toolCalls      String? // JSON [{tool, args, ok}]
+  latencyMs      Int?
+  createdAt      DateTime       @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+// v5.0 (RF-180): auditoría reforzada de acciones con efecto real ejecutadas
+// por el bot (herramienta invocada, objetivo, resultado, aprobador si exigió
+// confirmación humana). Duplica —no reemplaza— la bitácora general.
+model BotActionLog {
+  id           String   @id @default(cuid())
+  botUserId    String
+  botUser      User     @relation("BotActionBot", fields: [botUserId], references: [id], onDelete: Cascade)
+  tool         String // mcp:nexoti_ticket_comment_create, ...
+  targetType   String? // ticket | comentario | canal | kb
+  targetId     String?
+  params       String? // JSON (sin secretos)
+  result       String   @default("ok") // ok | error | rechazada
+  approvedById String? // confirmación humana cuando el guardarraíl la exigió
+  approver     User?    @relation("BotActionApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([botUserId, createdAt])
+  @@index([createdAt])
+}
+
+// v5.0 (RF-178): cuotas y costos de la capa IA — una fila por llamada a un
+// proveedor (llm/vlm/asr/tts/web), con latencia y resultado para el panel
+// de administración y la degradación observable.
+model AiUsageLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // llm | vlm | asr | tts | web
+  provider  String // zai | ollama | openai-compat
+  ok        Boolean  @default(true)
+  error     String?
+  latencyMs Int?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}

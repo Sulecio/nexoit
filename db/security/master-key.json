@@ -1,0 +1,10 @@
+{
+  "algorithm": "pbkdf2_sha256",
+  "iterations": 120000,
+  "keyLength": 32,
+  "salt": "9de1c51683be1851e6cfb616ff089515",
+  "hash": "67a2d628b2d6bc995e1b79c1d8cfe3bba5426eff5aef30518d0c0fe5a23d3a0e",
+  "purpose": "Clave maestra para operaciones restringidas (bitácora y datos destructivos)",
+  "warning": "La clave en claro no se almacena. Verificación unidireccional. Rotable desde Administración → Bitácora.",
+  "createdAt": "2026-11-23T10:43:38.979Z"
+}
