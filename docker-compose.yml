@@ -1,0 +1,85 @@
+# =============================================================================
+# Nexo TI v4.4.1 — Despliegue con Docker Compose (RF-87 + RF-90 dual DB)
+# =============================================================================
+# Arquitectura todo-en-uno (fiel al entorno de desarrollo del producto):
+#
+#   ┌── nexoti (contenedor) ──────────────────────────────────────────┐
+#   │  Caddy :8080 ─┬─ /?XTransformPort=3003 → chat-service :3003     │
+#   │               ├─ /?XTransformPort=3030 → email-gateway :3030    │
+#   │               └─ resto ──────────────────→ app Next.js :3000    │
+#   │               SMTP entrante :2525 (email-gateway)               │
+#   └──────────────────────── volumen nexoti-data → /app/db ──────────┘
+#   ┌── nexoti-init (one-shot: prisma db push + seed) ────────────────┘
+#
+# ESTE archivo es la vía ESTÁNDAR (SQLite en el volumen nexoti-data).
+#
+#   · SQLite (default)          → no toques nada: docker compose up -d --build
+#   · MariaDB/MySQL EXTERNO     → define DATABASE_URL=mysql://… en .env
+#                                 (ver MYSQL.md §servidor externo)
+#   · MariaDB embebido en Docker→ usa docker-compose.mysql.yml:
+#                                 docker compose -f docker-compose.mysql.yml up -d --build
+#
+# Todo el estado persistente (SQLite WAL, uploads, secretos de sesión y
+# bitácora) vive en el volumen `nexoti-data`. La imagen NO contiene datos.
+#
+#   docker compose up -d --build
+#   → http://<servidor>:8080    (login demo: admin/admin)
+#
+# Variables opcionales (en un archivo .env junto a este compose, o exportadas):
+#   NEXOTI_PORT   · puerto HTTP público (default 8080)
+#   DATABASE_URL  · motor de datos (default file:/app/db/custom.db = SQLite)
+#   SEED_DEMO     · true|false — dataset demo o solo root admin (default true)
+#   TZ            · zona horaria del contenedor (default UTC)
+# =============================================================================
+name: nexoti
+
+services:
+  nexoti-init:
+    # Herramienta efímera de administración: aplica el esquema (prisma db
+    # push, elige prisma/schema.prisma o schema.mariadb.prisma según
+    # DATABASE_URL) y siembra datos. Re-ejecutable e idempotente: al actualizar
+    # la imagen aplica los cambios de esquema y NO borra datos existentes (si
+    # el push requiriera pérdida de datos, falla a propósito y el operador
+    # decide — ver ACTUALIZAR.md).
+    build:
+      context: .
+      target: init
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-file:/app/db/custom.db}
+      NEXOTI_ROOT: /app
+      NEXOTI_UPLOAD_DIR: /app/db/uploads/images
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - nexoti-data:/app/db
+    restart: "no"
+
+  nexoti:
+    build:
+      context: .
+      target: app
+    depends_on:
+      nexoti-init:
+        condition: service_completed_successfully
+    ports:
+      - "${NEXOTI_PORT:-8080}:8080"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-file:/app/db/custom.db}
+      NEXOTI_ROOT: /app
+      NEXOTI_UPLOAD_DIR: /app/db/uploads/images
+      TZ: ${TZ:-UTC}
+      # (v5.0.1, RS-19) Token compartido del correo entrante: lo consumen la
+      # app (/api/email-inbound) y el email-gateway (/inbound + envío SMTP),
+      # que corren en este MISMO contenedor. SMTP_BIND=0.0.0.0 para que el
+      # SMTP :2525 sea alcanzable dentro de la red de contenedores.
+      INBOUND_TOKEN: ${INBOUND_TOKEN:-}
+      SMTP_BIND: ${SMTP_BIND:-0.0.0.0}
+    volumes:
+      - nexoti-data:/app/db
+    restart: unless-stopped
+    # Correo entrante real (opcional — descomenta lo que uses):
+    # ports:
+    #   - "2525:2525"   # SMTP entrante (clientes de correo, swaks)
+    #   - "3030:3030"   # webhook HTTP de proveedores (SendGrid/Mailgun/…)
+
+volumes:
+  nexoti-data:

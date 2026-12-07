@@ -1,0 +1,116 @@
+# =============================================================================
+# Nexo TI v4.4.1 — Despliegue con MariaDB embebido (RF-90, kit unificado)
+# =============================================================================
+# Misma arquitectura todo-en-uno que docker-compose.yml, añadiendo un servicio
+# MariaDB 11 gestionado por el propio compose. La base de datos vive en el
+# volumen `nexoti-mysql-data`; uploads/secretos/bitácora siguen en
+# `nexoti-data` (compartido con la vía SQLite — mismos nombres de proyecto y
+# volúmenes: se puede migrar de SQLite a MariaDB sin perder adjuntos).
+#
+#   docker compose -f docker-compose.mysql.yml up -d --build
+#   → http://<servidor>:8080    (login demo: admin/admin)
+#
+# USA ESTE ARCHIVO O docker-compose.yml — NUNCA AMBOS A LA VEZ (definen los
+# mismos servicios con distinto motor de datos).
+#
+# Variables opcionales (archivo .env junto a este compose, o exportadas):
+#   NEXOTI_PORT         · puerto HTTP público (default 8080)
+#   NEXOTI_DB_USER      · usuario de la app en MariaDB (default nexoti)
+#   NEXOTI_DB_PASSWORD  · contraseña de ese usuario (default nexoti — ¡CAMBIALA!)
+#   NEXOTI_DB_NAME      · nombre de la base de datos (default nexoti)
+#   MARIADB_ROOT_PASSWORD · contraseña root de MariaDB (default nexoti-root)
+#   SEED_DEMO           · true|false — dataset demo o solo root (default true)
+#   TZ                  · zona horaria de los contenedores (default UTC)
+#
+# Recomendado: copia env.ejemplo a .env y edita las contraseñas ANTES del
+# primer arranque (ver MYSQL.md §embebido).
+# =============================================================================
+name: nexoti
+
+services:
+  mariadb:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-nexoti-root}
+      MARIADB_DATABASE: ${NEXOTI_DB_NAME:-nexoti}
+      MARIADB_USER: ${NEXOTI_DB_USER:-nexoti}
+      MARIADB_PASSWORD: ${NEXOTI_DB_PASSWORD:-nexoti}
+    volumes:
+      - nexoti-mysql-data:/var/lib/mysql
+    healthcheck:
+      # healthcheck.sh viene en la imagen oficial de MariaDB
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+    # No se publica 3306 a propósito: la BD solo es alcanzable dentro del
+    # proyecto compose. Si necesitas acceso externo (respaldo remoto, DBA),
+    # descomenta y restringe por firewall:
+    # ports:
+    #   - "127.0.0.1:3306:3306"
+
+  nexoti-init:
+    build:
+      context: .
+      target: init
+    environment:
+      DATABASE_URL: mysql://${NEXOTI_DB_USER:-nexoti}:${NEXOTI_DB_PASSWORD:-nexoti}@mariadb:3306/${NEXOTI_DB_NAME:-nexoti}
+      NEXOTI_ROOT: /app
+      NEXOTI_UPLOAD_DIR: /app/db/uploads/images
+      SEED_DEMO: ${SEED_DEMO:-true}
+    # La semilla demo escribe adjuntos (db/uploads) que la app debe ver: el
+    # volumen nexoti-data se monta también aquí (igual que en la vía SQLite).
+    volumes:
+      - nexoti-data:/app/db
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: "no"
+
+  nexoti:
+    build:
+      context: .
+      target: app
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      nexoti-init:
+        condition: service_completed_successfully
+    ports:
+      - "${NEXOTI_PORT:-8080}:8080"
+    environment:
+      DATABASE_URL: mysql://${NEXOTI_DB_USER:-nexoti}:${NEXOTI_DB_PASSWORD:-nexoti}@mariadb:3306/${NEXOTI_DB_NAME:-nexoti}
+      NEXOTI_ROOT: /app
+      NEXOTI_UPLOAD_DIR: /app/db/uploads/images
+      TZ: ${TZ:-UTC}
+      # (v5.0.1, RS-19) Token compartido del correo entrante: lo consumen la
+      # app (/api/email-inbound) y el email-gateway (/inbound + envío SMTP),
+      # que corren en este MISMO contenedor. SMTP_BIND=0.0.0.0 para que el
+      # SMTP :2525 sea alcanzable dentro de la red de contenedores.
+      INBOUND_TOKEN: ${INBOUND_TOKEN:-}
+      SMTP_BIND: ${SMTP_BIND:-0.0.0.0}
+    volumes:
+      - nexoti-data:/app/db
+    restart: unless-stopped
+    # Correo entrante real (opcional — descomenta lo que uses):
+    # ports:
+    #   - "2525:2525"   # SMTP entrante (clientes de correo, swaks)
+    #   - "3030:3030"   # webhook HTTP de proveedores (SendGrid/Mailgun/…)
+
+  # Gestor web opcional para administrar MariaDB (descomenta para usarlo):
+  # adminer:
+  #   image: adminer:latest
+  #   restart: unless-stopped
+  #   depends_on:
+  #     mariadb:
+  #       condition: service_healthy
+  #   ports:
+  #     - "8081:8080"
+  #   environment:
+  #     ADMINER_DEFAULT_SERVER: mariadb
+
+volumes:
+  nexoti-data:
+  nexoti-mysql-data:

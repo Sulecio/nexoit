@@ -1,0 +1,70 @@
+# =============================================================================
+# Nexo TI v4.4.2 — Variante de RED HOST (diagnóstico de red completo) · RF-96
+# =============================================================================
+# ¿PARA QUÉ SIRVE?
+#   En el despliegue estándar el contenedor vive en su PROPIO namespace de red
+#   (puente Docker 172.x): las herramientas del panel Diagnóstico (ARP Table,
+#   Netstat, Captura) ven la red interna del contenedor, NO la LAN física del
+#   servidor. Con esta variante el contenedor comparte la pila de red del
+#   ANFITRIÓN y el panel muestra la red real (ARP de la LAN, puertos del
+#   servidor, capturas de la interfaz física).
+#
+# USO (solo Linux — network_mode: host no existe en Docker Desktop de Mac/Windows):
+#   docker compose -f docker-compose.host-net.yml up -d --build
+#   → http://<servidor>:8080   (Caddy publica el 8080 del PROPIO anfitrión)
+#
+# LIMITACIONES IMPORTANTES:
+#   · SOLO SQLite: con docker-compose.mysql.yml los nombres de servicio (mariadb)
+#     se resuelven por el DNS interno de la red puente, que NO existe en modo
+#     host — usa el compose estándar si despliegas con MariaDB embebido.
+#   · Los puertos se publican DIRECTAMENTE en el anfitrión: 8080 (HTTP),
+#     3000 (app Next.js) y 3003 (chat) quedan escuchando en el servidor.
+#     Asegúrate de que no chocan con otros servicios (ajusta el firewall).
+#   · NEXOTI_PORT no aplica aquí (el gateway Caddy escucha el 8080 del host).
+#
+# El resto (volumen nexoti-data, arranque ordenado init → app) es idéntico al
+# compose estándar.
+# =============================================================================
+name: nexoti
+
+services:
+  nexoti-init:
+    # Idéntico al compose estándar: solo toca el volumen /app/db.
+    build:
+      context: .
+      target: init
+    environment:
+      DATABASE_URL: file:/app/db/custom.db
+      NEXOTI_ROOT: /app
+      NEXOTI_UPLOAD_DIR: /app/db/uploads/images
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - nexoti-data:/app/db
+    restart: "no"
+
+  nexoti:
+    build:
+      context: .
+      target: app
+    depends_on:
+      nexoti-init:
+        condition: service_completed_successfully
+    # LA diferencia: sin puente Docker — la pila de red del anfitrión.
+    network_mode: host
+    environment:
+      DATABASE_URL: file:/app/db/custom.db
+      NEXOTI_ROOT: /app
+      NEXOTI_UPLOAD_DIR: /app/db/uploads/images
+      TZ: ${TZ:-UTC}
+      # (v5.0.1, RS-19) Token compartido del correo entrante (app + gateway
+      # corren en este mismo contenedor). OJO red-host: el SMTP :2525 queda
+      # escuchando en TODAS las interfaces del anfitrión (SMTP_BIND=0.0.0.0);
+      # protégelo con firewall o defínelo como 127.0.0.1 en .env.
+      INBOUND_TOKEN: ${INBOUND_TOKEN:-}
+      SMTP_BIND: ${SMTP_BIND:-0.0.0.0}
+    volumes:
+      - nexoti-data:/app/db
+    restart: unless-stopped
+
+volumes:
+  nexoti-data:

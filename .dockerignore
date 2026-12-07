@@ -1,0 +1,62 @@
+# =============================================================================
+# Nexo TI — .dockerignore (v4.4, RF-87 / RF-90)
+# Excluye del contexto de build todo lo que el runtime NO necesita:
+# entorno de desarrollo, artefactos locales, BD/secretos y entregables.
+# Regla de oro: la base de datos, los uploads y los secretos JAMÁS se hornean
+# en la imagen — viven exclusivamente en el volumen /app/db (o en MariaDB).
+# =============================================================================
+
+# Control de versiones y pizarra de orquestación
+.git
+.gitignore
+.gitattributes
+.elianai-ai
+
+# Entregables, paquetes y entornos auxiliares del desarrollo (peso inútil)
+download
+upload
+bk
+skills
+examples
+tests
+*.tar.gz
+*.zip
+
+# Documentación del kit de despliegue (no entra en la imagen) y orquestación
+# compose (el build solo consume Dockerfile + fuentes)
+deploy
+docker-compose*.yml
+
+# Herramientas de validación/gates del desarrollo (no las importa el build)
+scripts/test-*.mjs
+scripts/cpm-gate.ts
+scripts/evm-gate.ts
+scripts/backfill-usernames.ts
+
+# Runtime local: BD SQLite, secretos, uploads y bitácora (van al volumen)
+db/custom.db
+db/custom.db-shm
+db/custom.db-wal
+db/security
+db/uploads
+db/audit
+
+# Dependencias y builds generados localmente (la imagen instala lo suyo)
+**/node_modules
+.next
+generated
+mini-services/chat-service/generated
+
+# Entorno de desarrollo del sandbox (la imagen usa ENV del Dockerfile/compose).
+# **/: el .env del chat-service (ruta absoluta del sandbox) tampoco debe
+# hornearse en la imagen (v4.4.1 R2, auditoría A-112).
+**/.env
+**/.env.*
+dev.log
+server.log
+Caddyfile
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.swp
