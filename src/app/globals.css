@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Tokens de utilidad Nexo TI (brand navy) */
+  --color-nx-accent: var(--nx-accent);
+  --color-nx-success: var(--nx-success);
+  --color-nx-warning: var(--nx-warning);
+  --color-nx-danger: var(--nx-danger);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ---- Modo claro: identidad osTicket 2.0 (navy #042556 + superficies blancas) ---- */
+:root {
+  --radius: 0.75rem;
+  --background: #f5f7fb;
+  --foreground: #0f1c33;
+  --card: #ffffff;
+  --card-foreground: #0f1c33;
+  --popover: #ffffff;
+  --popover-foreground: #0f1c33;
+  --primary: #042556;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f9;
+  --secondary-foreground: #042556;
+  --muted: #edf1f7;
+  --muted-foreground: #5a6b85;
+  --accent: #e7edf7;
+  --accent-foreground: #042556;
+  --destructive: #dc2626;
+  --border: #dde4ef;
+  --input: #dde4ef;
+  --ring: #042556;
+  --chart-1: #042556;
+  --chart-2: #2e5db8;
+  --chart-3: #6f96dd;
+  --chart-4: #9db9e8;
+  --chart-5: #c9d8f0;
+  --sidebar: #042556;
+  --sidebar-foreground: #dbe4f5;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #042556;
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #3e6fd9;
+  /* Utilidades de marca */
+  --nx-accent: #2e6bd8;
+  --nx-success: #0f8a5f;
+  --nx-warning: #b45309;
+  --nx-danger: #dc2626;
+}
+
+/* ---- Modo oscuro: navy nocturno ---- */
+.dark {
+  --background: #0a1224;
+  --foreground: #e3eaf7;
+  --card: #101c36;
+  --card-foreground: #e3eaf7;
+  --popover: #101c36;
+  --popover-foreground: #e3eaf7;
+  --primary: #3e6fd9;
+  --primary-foreground: #ffffff;
+  --secondary: #18284d;
+  --secondary-foreground: #e3eaf7;
+  --muted: #16244a;
+  --muted-foreground: #8fa3c8;
+  --accent: #1b2d57;
+  --accent-foreground: #e3eaf7;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #3e6fd9;
+  --chart-1: #6f96dd;
+  --chart-2: #9db9e8;
+  --chart-3: #3e6fd9;
+  --chart-4: #34d399;
+  --chart-5: #fbbf24;
+  /* El sidebar mantiene el navy de marca en ambos modos */
+  --sidebar: #081a3f;
+  --sidebar-foreground: #c6d4ee;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #081a3f;
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #6f96dd;
+  /* Utilidades de marca (variantes legibles en oscuro) */
+  --nx-accent: #6f96dd;
+  --nx-success: #34d399;
+  --nx-warning: #f59e0b;
+  --nx-danger: #f87171;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+/* ---- (v5.0.2) Scrollbar sobria para listas con altura limitada ----
+   Reemplaza al ScrollArea de Radix en contenedores flex/sticky (p. ej. la
+   navegación del centro de ayuda), donde el viewport al 100 % pierde el
+   recorte y el contenido se monta sobre lo que sigue. Scroll nativo =
+   recorte determinista; la barra se pinta fina y con el color del tema. */
+@layer utilities {
+  .nx-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
+    overscroll-behavior: contain;
+  }
+  .nx-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .nx-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .nx-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+  }
+  .nx-scroll::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+  }
+}
