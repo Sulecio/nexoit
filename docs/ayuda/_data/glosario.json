@@ -1,0 +1,939 @@
+[
+  {
+    "slug": "widgets-panel",
+    "termino": "Widgets del panel",
+    "definicion": "Cada bloque del Panel de la consola es un widget (13 en total) que se puede ocultar, mostrar, reordenar y arrastrar. La disposición personalizada persiste en el navegador (clave nexoti.dashboard.widgets), de modo que cada usuario conserva su propia distribución.",
+    "modulos": [
+      "dashboard"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.dashboard"
+  },
+  {
+    "slug": "sla",
+    "termino": "SLA",
+    "definicion": "Acuerdo de nivel de servicio: horas de gracia que tiene un ticket para resolverse según su prioridad (por defecto Crítica 4 h, Alta 8 h, Media 24 h y Baja 72 h). Los planes SLA se configuran en Administración y se asocian a temas de ayuda; al vencer, el ticket muestra badges Vencido/Por vencer y el barrido del gateway escala la prioridad y notifica.",
+    "modulos": [
+      "dashboard",
+      "tickets",
+      "admin"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "csat",
+    "termino": "CSAT",
+    "definicion": "Customer Satisfaction: encuesta de satisfacción que responde únicamente el solicitante con una calificación de 1 a 5 y comentario opcional cuando el ticket está resuelto o cerrado. Tiene anti-redundancia (una vez respondida muestra el estado final y no se re-ofrece) y alimenta los widgets del Panel y el rendimiento por agente de Reportes.",
+    "modulos": [
+      "dashboard",
+      "tickets",
+      "reports",
+      "portal"
+    ],
+    "versionIntroducida": "3.0",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "escalamiento",
+    "termino": "Escalamiento",
+    "definicion": "Mecanismo automático de la mesa de servicio: el barrido del gateway detecta tickets con SLA vencido, los marca, sube su prioridad y notifica al equipo. Cada escalamiento queda como evento en el historial del ticket y suma al KPI de escalados de la cola.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "modo-focus",
+    "termino": "Modo Focus",
+    "definicion": "Modo de trabajo en serie de la mesa de servicio que se activa con la tecla f o el botón «Modo focus». Muestra una barra de cola a pantalla completa con la posición «n / total» y botones «Enviar y siguiente» / «Resolver y siguiente» que avanzan por la cola del filtro activo.",
+    "modulos": [
+      "tickets",
+      "atajos"
+    ],
+    "versionIntroducida": "4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "text-modules",
+    "termino": "Módulos de texto",
+    "definicion": "Fragmentos de texto reutilizables que el agente inserta en el compositor del ticket tecleando «::», lo que abre un picker filtrable por tema de ayuda con navegación por teclado (flechas/Enter/Tab). Se administran en Administración → Mesa de servicio → Módulos, con activación individual.",
+    "modulos": [
+      "tickets",
+      "admin"
+    ],
+    "versionIntroducida": "4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "panel-360",
+    "termino": "Panel 360",
+    "definicion": "Panel de contexto completo del solicitante en la pestaña homónima del ticket. Muestra mini-KPIs (tickets totales, abiertos, resueltos y CSAT), la tarjeta de su organización, los activos asignados clicables y sus últimos tickets con navegación directa, sin salir del ticket.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "borradores-compartidos",
+    "termino": "Borradores compartidos",
+    "definicion": "Sistema de borradores de respuesta de tickets con guardado automático del borrador personal (se restaura al recargar o reabrir el ticket) y borradores de equipo: se pueden consultar los del equipo y publicar el propio como compartido para revisión previa.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "traffic-cop",
+    "termino": "Traffic Cop",
+    "definicion": "Revalidación antes de enviar una respuesta: si el ticket cambió mientras el agente escribía (otra persona respondió o escaló), se ofrece «Ver cambios» o «Enviar de todos modos» sin perder el texto escrito.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "matriz-prioridades",
+    "termino": "Matriz de prioridades",
+    "definicion": "Matriz ITIL urgencia × impacto (4×4 sobre los niveles Baja/Media/Alta/Crítica) que sugiere la prioridad al elegir ambos ejes en el formulario de tickets. Es editable en Administración → Mesa de servicio → Prioridades y el ajuste manual del agente siempre prevalece.",
+    "modulos": [
+      "tickets",
+      "admin"
+    ],
+    "versionIntroducida": "4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "tema-ayuda",
+    "termino": "Tema de ayuda",
+    "definicion": "Catálogo que enruta cada ticket: al elegirlo se sugiere la prioridad, se asignan departamento y SLA, y se despliegan sus campos personalizados dinámicos. Se administra en Administración → Mesa de servicio → Temas y define también los formularios públicos del portal.",
+    "modulos": [
+      "tickets",
+      "admin"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "vistas-guardadas",
+    "termino": "Vistas guardadas",
+    "definicion": "Vistas reutilizables de la mesa de servicio creadas con el View Builder: guardan filtros, columnas visibles y orden de la lista. Pueden ser propias o compartidas con todos los agentes de la mesa (se identifican con el chip de icono de usuarios). Las guardadas con el propio usuario en «Asignado a» son dinámicas («yo»): muestran los tickets del responsable que las aplica — como «Mis abiertos asignados», que lista los abiertos, en progreso y pendientes de usuario asignados a quien la usa.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "notas-internas",
+    "termino": "Notas internas",
+    "definicion": "Mensajes del hilo del ticket que no llegan al solicitante: el toggle del compositor alterna entre Respuesta al solicitante y Nota interna (ámbito visual ámbar). El límite es de 4000 caracteres validados al enviar.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "fusion-tickets",
+    "termino": "Fusión de tickets",
+    "definicion": "Operación que une tickets duplicados: seleccionando varios tickets no cerrados se elige un destino y los mensajes, tareas e historial de los origen se incorporan a él. Los tickets origen se cierran dejando la referencia cruzada al destino.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "presencia-colision",
+    "termino": "Presencia y colisión",
+    "definicion": "Aviso de trabajo simultáneo: cada sesión emite un latido cada 15 s y, si otro agente está viendo el mismo ticket, se muestra «Posible colisión» con los nombres. El campo «Atendiendo como» fija la identidad que se muestra al otro agente.",
+    "modulos": [
+      "tickets",
+      "chat"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "firma-usuario",
+    "termino": "Firma del usuario",
+    "definicion": "Texto personal (hasta 500 caracteres) definido en Preferencias que se inserta automáticamente en el compositor de respuestas de tickets, una sola vez por ticket y sesión, mientras el usuario mantenga activo el uso de la firma.",
+    "modulos": [
+      "tickets",
+      "preferencias"
+    ],
+    "versionIntroducida": "4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.preferencias"
+  },
+  {
+    "slug": "campos-dinamicos",
+    "termino": "Campos dinámicos",
+    "definicion": "Campos de formulario personalizados que cada tema de ayuda define (formularios runtime v2): tipos extendidos y visibilidad condicional (mostrar un campo según el valor de otro). Aparecen tanto en el formulario del agente como en el formulario público del portal.",
+    "modulos": [
+      "admin",
+      "tickets",
+      "portal"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "staging-adjuntos",
+    "termino": "Staging de adjuntos",
+    "definicion": "Mecanismo de subida previa de los adjuntos del chat: los archivos suben a un área de staging con 24 h de vigencia, allowlist de extensiones, máximo 10 MB y 5 por mensaje. Si el envío falla, el texto y las chips de adjuntos se restauran sin tener que volver a subir.",
+    "modulos": [
+      "chat",
+      "chat-flotante"
+    ],
+    "versionIntroducida": "4.4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.chat"
+  },
+  {
+    "slug": "canal-soporte",
+    "termino": "Canal de soporte",
+    "definicion": "Canal de chat con prefijo support: que crea el widget de soporte del portal del cliente, para que el personal TI atienda a ese solicitante desde la consola. Usa el mismo motor de hilo en tiempo real que el chat interno.",
+    "modulos": [
+      "chat"
+    ],
+    "versionIntroducida": "3.0",
+    "tipo": "usuario",
+    "verMas": "modulo.chat"
+  },
+  {
+    "slug": "contexto-modulo",
+    "termino": "Contexto del módulo",
+    "definicion": "Prefijo [Contexto: módulo] que el chat flotante puede añadir a los envíos cuando el toggle «adjuntar contexto» está activo, indicando desde qué vista de la consola se escribe el mensaje. La cabecera del widget muestra el chip del módulo activo.",
+    "modulos": [
+      "chat-flotante"
+    ],
+    "versionIntroducida": "4.0",
+    "tipo": "usuario",
+    "verMas": "modulo.chat-flotante"
+  },
+  {
+    "slug": "pagina-estado",
+    "termino": "Página de estado",
+    "definicion": "Página pública del portal que muestra los incidentes activos con sus servicios afectados y un timeline expandible bajo demanda, más el historial de incidencias resueltas. Se refresca por minuto y es la fuente oficial del estado del sistema para los clientes.",
+    "modulos": [
+      "issues",
+      "portal"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.issues"
+  },
+  {
+    "slug": "ruta-critica",
+    "termino": "Ruta crítica",
+    "definicion": "Cadena de tareas sin holgura que determina la duración mínima de un proyecto, calculada con CPM en el servidor. El Gantt la resalta y el conmutador «solo crítica» filtra la vista para mostrar únicamente estas tareas.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.2",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "linea-base",
+    "termino": "Línea base",
+    "definicion": "Copia congelada del plan original del proyecto (fechas baselineStart/End) que se fija con la acción «Fijar línea base». Permite comparar plan contra real en el diagrama y muestra la fecha de fijación.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.2",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "modo-degradado",
+    "termino": "Modo degradado",
+    "definicion": "Modo de compatibilidad del Gantt para tareas sin duración planificada: se muestran como barras de 1 día ancladas a su fecha de vencimiento hasta que se les edite la duración real.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.2",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "cpm",
+    "termino": "CPM",
+    "definicion": "Critical Path Method: método con el que el servidor calcula el cronograma (duración en días laborables, ruta crítica y holguras) a partir de duraciones y dependencias fin-inicio. Si las dependencias forman un ciclo, el cálculo se detiene y un banner muestra las relaciones a corregir.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.2",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "pert",
+    "termino": "PERT",
+    "definicion": "Program Evaluation and Review Technique: estimación probabilística de la duración con tres escenarios por tarea (optimista, más probable y pesimista). Alimenta el panel de indicadores con la desviación estándar (σ) y la probabilidad de cumplir la fecha, y compara la ruta crítica PERT contra la CPM.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.3",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "evm",
+    "termino": "EVM",
+    "definicion": "Earned Value Management: gestión del valor ganado del proyecto. El panel de indicadores calcula SPI (cronograma), CPI (costo) y EAC (estimación al cierre) con salud ponderada, comparando lo planificado, lo ganado y lo gastado.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.3",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "curva-s",
+    "termino": "Curva S",
+    "definicion": "Gráfico acumulado del panel de indicadores que compara el valor planificado (PV), el valor ganado (EV) y el costo real (AC) a lo largo del tiempo. Su forma en S permite ver de un vistazo el adelanto o retraso del proyecto.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.3",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "holgura",
+    "termino": "Holgura",
+    "definicion": "Margen de tiempo que tiene una tarea antes de empezar a retrasar la fecha final del proyecto; las tareas de la ruta crítica tienen holgura cero. El resumen del proyecto reporta la holgura mínima del cronograma.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.2",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "wbs",
+    "termino": "WBS",
+    "definicion": "Work Breakdown Structure: desglose jerárquico de tareas y grupos que estructura el diagrama de Gantt. Los grupos pueden colapsarse o expandirse para navegar el plan por bloques.",
+    "modulos": [
+      "projects"
+    ],
+    "versionIntroducida": "4.2",
+    "tipo": "usuario",
+    "verMas": "modulo.projects"
+  },
+  {
+    "slug": "snapshot-so",
+    "termino": "Snapshot de SO",
+    "definicion": "Copia congelada de los sistemas operativos instalados en un activo en el momento del registro: el activo guarda familia y versión, por lo que editar el catálogo administrable posteriormente no rompe su historial.",
+    "modulos": [
+      "assets",
+      "admin"
+    ],
+    "versionIntroducida": "4.0",
+    "tipo": "usuario",
+    "verMas": "modulo.assets"
+  },
+  {
+    "slug": "acceso-remoto",
+    "termino": "Acceso remoto",
+    "definicion": "Datos de soporte remoto del activo: la herramienta utilizada (RustDesk, AnyDesk u Otra) y su identificador, con botón de copiar al portapapeles para iniciar la asistencia sin desplazarse.",
+    "modulos": [
+      "assets"
+    ],
+    "versionIntroducida": "4.0",
+    "tipo": "usuario",
+    "verMas": "modulo.assets"
+  },
+  {
+    "slug": "criticidad",
+    "termino": "Criticidad",
+    "definicion": "Clasificación del impacto en el negocio de cada elemento de infraestructura. Prioriza la atención junto con el estado operacional y alimenta los KPIs de elementos críticos del módulo.",
+    "modulos": [
+      "infrastructure"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.infrastructure"
+  },
+  {
+    "slug": "flujo-aprobacion",
+    "termino": "Flujo de aprobación",
+    "definicion": "Ciclo de las solicitudes de acceso: pendiente → aprobada/rechazada → implementada. Cada transición registra quién la ejecutó y cuándo, junto con la justificación de la solicitud.",
+    "modulos": [
+      "access"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.access"
+  },
+  {
+    "slug": "alertas-vencimiento",
+    "termino": "Alertas de vencimiento",
+    "definicion": "Avisos sobre las fechas de vigencia de contratos y licencias: filtros clicables «Por vencer ≤60d / Vencidos», badges coloreados por urgencia (≤15/≤60 días) y alerta destacada cuando hay licencias vencidas.",
+    "modulos": [
+      "suppliers"
+    ],
+    "versionIntroducida": "4.4.5",
+    "tipo": "usuario",
+    "verMas": "modulo.suppliers"
+  },
+  {
+    "slug": "base-conocimiento",
+    "termino": "Base de conocimiento",
+    "definicion": "Repositorio editorial de artículos de soporte organizados en categorías, con ciclo borrador/publicado, editor Markdown con subida de imágenes y publicación pública en el portal del cliente. Los destacados y el contador de vistas orientan qué contenido funciona.",
+    "modulos": [
+      "kb"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.kb"
+  },
+  {
+    "slug": "cuenta-cliente",
+    "termino": "Cuenta de cliente",
+    "definicion": "Organización que agrupa a los usuarios y tickets de un cliente para dar contexto completo: su ficha muestra los usuarios de la cuenta y sus tickets. En el portal, las cuentas de cliente permiten historial completo y experiencia personalizada.",
+    "modulos": [
+      "orgs",
+      "portal"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.orgs"
+  },
+  {
+    "slug": "identificacion-tributaria",
+    "termino": "Identificación tributaria",
+    "definicion": "Dato fiscal de la organización con etiqueta dinámica según el país (NIT, CIF, RFC…). Forma parte del formulario de alta junto con contactos y direcciones multivaluadas (4FN).",
+    "modulos": [
+      "orgs"
+    ],
+    "versionIntroducida": "4.1.1",
+    "tipo": "usuario",
+    "verMas": "modulo.orgs"
+  },
+  {
+    "slug": "tmr",
+    "termino": "TMR",
+    "definicion": "Tiempo Medio de Resolución: promedio de tiempo que tarda el departamento en resolver sus tickets. Es uno de los KPIs del resumen ejecutivo de Reportes y del análisis de rendimiento por agente.",
+    "modulos": [
+      "reports"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "administracion",
+    "verMas": "modulo.reports"
+  },
+  {
+    "slug": "bitacora-auditoria",
+    "termino": "Bitácora de auditoría",
+    "definicion": "Registro de actividad de la plataforma con filtros por entidad y acción, búsqueda y exportación. Está protegida por la clave maestra de auditoría y es visible solo para administradores.",
+    "modulos": [
+      "reports"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "administracion",
+    "verMas": "modulo.reports"
+  },
+  {
+    "slug": "variables-plantilla",
+    "termino": "Variables de plantilla",
+    "definicion": "Tokens {{…}} que las plantillas de correo reemplazan con datos reales al enviar notificaciones (p. ej. {{ticket.code}}). El administrador de plantillas ofrece vista previa y un catálogo de variables agrupadas, incluidas las 8 incorporadas en v4.5.0.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "administracion",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "clave-maestra",
+    "termino": "Clave maestra",
+    "definicion": "Secreto de autorización para operaciones sensibles de la plataforma: las operaciones irreversibles de Datos demo exigen escribir CONFIRMAR junto con ella, y la bitácora de auditoría está protegida con la clave maestra.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "2.2",
+    "tipo": "administracion",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "bd-dual",
+    "termino": "Base de datos dual",
+    "definicion": "Arquitectura de base de datos dual SQLite/MariaDB en la que el proveedor activo se elige por configuración. La pestaña Base de datos muestra el diagnóstico de solo lectura (proveedor activo, paridad de esquemas, tamaño del archivo) y los comandos CLI copiables para migrar; nunca se migra desde la interfaz.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "3.0",
+    "tipo": "administracion",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "portal-cliente",
+    "termino": "Portal del cliente",
+    "definicion": "Experiencia pública de Nexo TI para los clientes: abrir tickets, mis tickets, consulta por código o enlace privado, base de conocimiento, página de estado y chat de soporte. Sus modalidades de acceso (solo autenticados, autenticados y públicos, o público total) se configuran en Administración.",
+    "modulos": [
+      "admin",
+      "portal"
+    ],
+    "versionIntroducida": "2.0",
+    "tipo": "usuario",
+    "verMas": "modulo.portal"
+  },
+  {
+    "slug": "enlace-privado",
+    "termino": "Enlace privado",
+    "definicion": "Token de 180 días incluido en el correo de confirmación del ticket que aterriza directamente en su detalle sin necesidad de cuenta: autoriza la consulta y la respuesta de ese único ticket. Usarlo verifica el correo del solicitante y renueva la vigencia.",
+    "modulos": [
+      "portal"
+    ],
+    "versionIntroducida": "4.4.6",
+    "tipo": "usuario",
+    "verMas": "modulo.portal"
+  },
+  {
+    "slug": "captcha",
+    "termino": "Captcha",
+    "definicion": "Captcha aritmético firmado (HMAC + nonce) que protege el auto-registro del portal, acompañado de un honeypot y de un rate-limit deslizante por IP.",
+    "modulos": [
+      "portal",
+      "acceso"
+    ],
+    "versionIntroducida": "4.4.2",
+    "tipo": "usuario",
+    "verMas": "modulo.portal"
+  },
+  {
+    "slug": "credenciales-demo",
+    "termino": "Credenciales demo",
+    "definicion": "Accesos de prueba que el login muestra cuando el ajuste show_demo_credentials está activo: se autocompletan con un clic para facilitar la evaluación de la plataforma. El administrador puede ocultarlas desde los toggles operativos del login en Personalización.",
+    "modulos": [
+      "acceso"
+    ],
+    "versionIntroducida": "2.2",
+    "tipo": "usuario",
+    "verMas": "modulo.acceso"
+  },
+  {
+    "slug": "regla-automatizacion",
+    "termino": "Regla de automatización",
+    "definicion": "Combinación de disparador, condiciones y acciones que Nexo TI ejecuta en el servidor cuando algo le pasa a un ticket: se crea, se actualiza, se comenta o vence su SLA. Las condiciones (hasta 10) deben cumplirse todas y las acciones (hasta 10) se ejecutan en orden: cambiar prioridad o estado, asignar, escalar, anotar o notificar. Se administran en Administración → Automatización, con prueba sin cambios (dry-run) e historial de ejecuciones.",
+    "modulos": [
+      "admin",
+      "tickets"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "usuario",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "macro",
+    "termino": "Macro",
+    "definicion": "Paquete de hasta 5 acciones reutilizables (cambiar estado o prioridad, asignar agente o equipo, nota interna) que se aplica de golpe a uno o varios tickets. La configura el administrador en la pestaña Macros y la aplican los agentes desde la barra de acciones en lote de la mesa de servicio. No confundir con el módulo de texto «::»: el módulo inserta texto en la respuesta; la macro ejecuta acciones sobre el ticket.",
+    "modulos": [
+      "admin",
+      "tickets"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "usuario",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "webhook",
+    "termino": "Webhook",
+    "definicion": "Notificación saliente que Nexo TI envía por POST a un sistema externo cuando ocurre un evento de ticket (creado, actualizado, comentado o escalado). Cada envío viaja firmado con la cabecera X-Nexoti-Signature, se reintenta automáticamente hasta 5 veces si el destino no responde y queda registrado con su estado y respuesta. Solo el administrador lo configura, en Administración → Webhooks, con prueba Ping y registro de entregas.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "administracion",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "firma-hmac",
+    "termino": "Firma HMAC",
+    "definicion": "Sello criptográfico que acompaña cada notificación de webhook en la cabecera X-Nexoti-Signature: el HMAC-SHA256 del cuerpo de la petición calculado con el secreto del webhook. El receptor puede recalcular la misma firma con el secreto compartido y compararla para confirmar que la notificación es auténtica y no llegó modificada.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "administracion",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "token-api",
+    "termino": "Token de API",
+    "definicion": "Credencial personal (empieza por «nexoti_») para llamar a la API REST v1 sin sesión de navegador, enviada en la cabecera Authorization: Bearer. Actúa como su dueño —hereda su rol: un token de agente jamás ve tickets ajenos—, se limita por alcances, se muestra una sola vez al crearse y puede revocarse en cualquier momento; admite 120 peticiones por minuto y cada llamada queda auditada.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "administracion",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "alcance",
+    "termino": "Alcance (scope)",
+    "definicion": "Permiso concreto que se concede a un token de API al crearlo. Hay 8: leer y escribir tickets, comentar, leer la base de conocimiento, leer el inventario, leer los reportes, leer el panel y ejecutar trabajos programados. El alcance nunca amplía lo que el rol del dueño permite: solo lo reduce (principio de mínimo privilegio).",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "administracion",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "round-robin",
+    "termino": "Round-robin",
+    "definicion": "Estrategia de asignación que reparte los tickets en ciclo entre el personal activo, uno por turno, para balancear la carga de la mesa. Está disponible como acción de una regla de automatización (sobre un equipo concreto o sobre todo el personal) y como mecanismo global configurable en la pestaña Automatización.",
+    "modulos": [
+      "admin",
+      "tickets"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "usuario",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "auto-cierre",
+    "termino": "Auto-cierre",
+    "definicion": "Mantenimiento automático que cierra los tickets resueltos que llevan N días sin actividad. Es configurable (activado, días y aviso previo): antes de cerrar avisa al solicitante y al hacerlo deja una nota de sistema en el hilo del ticket.",
+    "modulos": [
+      "admin",
+      "tickets"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "usuario",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "ticket-recurrente",
+    "termino": "Ticket recurrente",
+    "definicion": "Plantilla con título, tipo, prioridad, solicitante y frecuencia (semanal, quincenal, mensual, trimestral o anual) que crea un ticket automáticamente en la fecha que le toca. Los tickets que genera llegan con origen «sistema», para distinguirlos de los creados por personas.",
+    "modulos": [
+      "admin",
+      "tickets"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "usuario",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "reporte-programado",
+    "termino": "Reporte programado",
+    "definicion": "Informe que Nexo TI envía por correo de forma periódica (diaria, semanal o mensual, a la hora configurada) a entre 1 y 10 destinatarios. Hay 4 disponibles: resumen del día, rendimiento de agentes, SLA (vencidos y por vencer) y backlog; puede enviarse al momento con «Enviar ahora» y, sin SMTP configurado, queda en la bandeja de demostración.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "usuario",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "trabajo-programado",
+    "termino": "Trabajo programado",
+    "definicion": "Rutina que el sistema ejecuta cada minuto con autenticación de servicio interna: barrido de SLA, auto-cierre, recurrencias, reportes programados y reintentos de webhooks. El administrador puede lanzar todos los trabajos al momento con «Ejecutar trabajos ahora».",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.6",
+    "tipo": "administracion",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "doble-factor",
+    "termino": "Doble factor (2FA)",
+    "definicion": "Segunda capa de autenticación de la cuenta: además de la contraseña, el ingreso pide un código de 6 dígitos que solo genera tu app de autenticación. Se activa y desactiva en Preferencias → Seguridad y privacidad (la desactivación pide la contraseña) y cada usuario gestiona el suyo.",
+    "modulos": [
+      "preferencias",
+      "acceso"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "usuario",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "totp",
+    "termino": "TOTP",
+    "definicion": "Time-based One-Time Password: el estándar de códigos de un solo uso que generan las apps de autenticación (Google Authenticator, Authy, 1Password…). Nexo TI lo configura con un código QR o un secreto manual, y cada código vale por una ventana corta de tiempo.",
+    "modulos": [
+      "preferencias",
+      "acceso"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "usuario",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "codigo-respaldo",
+    "termino": "Código de respaldo",
+    "definicion": "Código de un solo uso para entrar cuando no tienes tu app de autenticación a mano (por ejemplo, si perdiste el teléfono). Al activar el doble factor se generan 8 y se muestran una única vez: guárdalos entonces, porque no pueden volver a consultarse ni recuperarse.",
+    "modulos": [
+      "preferencias",
+      "acceso"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "usuario",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "sso",
+    "termino": "SSO",
+    "definicion": "Single Sign-On o inicio de sesión único: entrar a Nexo TI con la cuenta corporativa de un proveedor de identidad en lugar de usuario y contraseña locales. Cuando el administrador lo activa, el login muestra el botón «Continuar con…»; si no hay proveedor activo, el login local funciona igual.",
+    "modulos": [
+      "admin",
+      "acceso"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "usuario",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "oidc",
+    "termino": "OIDC",
+    "definicion": "OpenID Connect: el protocolo estándar con el que Nexo TI implementa el SSO. A partir de la URL del emisor descubre automáticamente los endpoints del proveedor (autorización, token) y valida la identidad mediante el intercambio de código.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "administracion",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "emisor",
+    "termino": "Emisor (issuer)",
+    "definicion": "URL base del proveedor de identidad OIDC (p. ej. https://proveedor.example.com). Es el dato principal de la configuración del SSO: desde ella el sistema descubre los endpoints automáticamente, y el botón «Probar conexión» valida que el proveedor responde.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "administracion",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "cuota-api",
+    "termino": "Cuota de API",
+    "definicion": "Tope de llamadas mensuales (ventana de 30 días) asignable a cada token de API; al agotarse, las peticiones se rechazan con un 429 de mensaje claro. Una cuota vacía significa sin límite, y se edita por token al crearlo o después desde la pestaña API y tokens.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "administracion",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "limite-minuto",
+    "termino": "Límite por minuto",
+    "definicion": "Ritmo máximo de peticiones por minuto que admite un token de API, ajustable entre 1 y 600 por token; si se deja vacío aplica el límite global de 120 por minuto. Superarlo responde con un 429 que indica el motivo.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "administracion",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "plantilla-regla",
+    "termino": "Plantilla de regla",
+    "definicion": "Receta lista para usar como punto de partida al crear una regla de automatización: rellena nombre, disparador, condiciones y acciones y todo sigue siendo editable antes de guardar. Hay 6 (autoasignar por tema, escalar urgentes, round-robin por equipo, nota de bienvenida, avisar en SLA vencido y notificar cierre) y solo se ofrecen al crear, no al editar.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.7.0",
+    "tipo": "usuario",
+    "verMas": "guia.automatizacion"
+  },
+  {
+    "slug": "periodo-gracia-2fa",
+    "termino": "Periodo de gracia (2FA)",
+    "definicion": "Días (0-90) que corren desde que el administrador activa la política de doble factor Obligatorio —o desde un rescate administrativo— antes de que el acceso se deniegue. Durante la gracia, quien entra sin 2FA configurado cae en la pantalla bloqueante «Verificación en dos pasos requerida» y el resto de la API responde 403; al vencer, el login se rechaza hasta configurar el 2FA o recibir un rescate. La cuenta raíz está exenta.",
+    "modulos": [
+      "admin",
+      "acceso"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "rescate-2fa",
+    "termino": "Rescate de 2FA",
+    "definicion": "Vía administrativa para devolver el acceso a un usuario sin doble factor operativo: desde Administración → Seguridad, la tarjeta «Restablecer 2FA de un usuario» limpia el TOTP del usuario (confirmando con la contraseña del administrador), le notifica y le abre un periodo de gracia individual aunque la gracia global haya vencido. La operación queda reforzada en la bitácora de auditoría.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "aprobacion-ticket",
+    "termino": "Aprobación de ticket",
+    "definicion": "Petición formal registrada en la pestaña Avanzado del ticket: se solicita la aprobación de un agente o administrador (con comentario) y el aprobador decide Aprobar o Rechazar. Los estados son pendiente, aprobado y rechazado; el aprobador y el asignado reciben notificaciones in-app y cada decisión queda como evento en el historial del ticket.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "tiempo-trabajado",
+    "termino": "Tiempo trabajado",
+    "definicion": "Minutos dedicados a un ticket, registrados en la pestaña Avanzado (1-1440 por entrada, con descripción). El detalle muestra el total en formato compacto («1h 15m») y el historial con el autor de cada registro; cada entrada puede borrarla su autor o un administrador.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "ticket-padre-hijo",
+    "termino": "Ticket padre/hijo",
+    "definicion": "Jerarquía que relaciona tickets: al crear se puede elegir un «Ticket padre» (buscador por código o título) y desde la pestaña Avanzado se consultan el padre (clic y se abre) y los hijos, se vincula por código o se desvincula. La validación anti-ciclo impide que un ticket llegue a ser ancestro de sí mismo.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "pausa-sla",
+    "termino": "Pausa de SLA",
+    "definicion": "Congelación temporal del vencimiento de un ticket desde la pestaña Avanzado: «Pausar SLA» pide un motivo y muestra el chip «SLA en pausa» en la ficha; «Reanudar SLA» extiende la fecha de vencimiento por los minutos pausados (toast «+Xm añadidos al SLA»). Los tickets pausados no aparecen como vencidos ni los escala el barrido.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "pkce",
+    "termino": "PKCE (SSO)",
+    "definicion": "Proof Key for Code Exchange: extensión de OAuth/OIDC que protege el intercambio de código del SSO. Nexo TI la aplica automáticamente con el método S256 en cada autorización del botón «Continuar con …»: la app genera un verificador criptográfico que se comprueba al canjear el código, sin guardar estado de la transacción en el servidor.",
+    "modulos": [
+      "admin",
+      "acceso"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "guia.seguridad-avanzada"
+  },
+  {
+    "slug": "facturacion-api",
+    "termino": "Facturación informativa (API)",
+    "definicion": "Cálculo opcional del costo de uso de la API: se activa en Administración → API y tokens con un costo por llamada y una moneda, y genera alertas in-app al 80 % y 100 % de la cuota mensual junto con el «Informe de uso» (llamadas y costo estimado por token y mes). Es informativa —no emite facturas reales— y el contador de uso se persiste en base de datos en cada llamada.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "administracion",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "valoracion-documento",
+    "termino": "Valoración de documento",
+    "definicion": "Feedback «¿Te sirvió este documento?» al final de cada documento del Centro de ayuda: voto Sí/No (uno por usuario, actualizable) con comentario opcional de hasta 1000 caracteres. El documento muestra «X de Y encontraron útil» y los comentarios con su autor; el administrador consulta los resultados en Administración → Mesa de servicio → Valoraciones. No aparece en los documentos restringidos.",
+    "modulos": [
+      "admin"
+    ],
+    "versionIntroducida": "4.8",
+    "tipo": "usuario",
+    "verMas": "guia.sistema-de-ayuda"
+  },
+  {
+    "slug": "cadena-aprobacion",
+    "termino": "Cadena de aprobación",
+    "definicion": "Aprobación multinivel del ticket (niveles 1 a 5) solicitada desde la pestaña Avanzado: los aprobadores del mismo nivel deciden en paralelo —todos deben aprobar— y los niveles superiores se activan al completarse los inferiores, con notificación al aprobador de turno. Un rechazo detiene la cadena (candado «Detenida por rechazo») y el resumen «Cadena: X aprobados · Y rechazados · Z pendientes» muestra el badge «Completa» cuando no queda nada pendiente.",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.9",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "cronometro-trabajo",
+    "termino": "Cronómetro de trabajo",
+    "definicion": "Contador en vivo (hh:mm:ss) de la pestaña Avanzado: «Iniciar cronómetro» lo arranca y «Detener» convierte el intervalo en una entrada de tiempo trabajado automática (1-1440 min). Cada usuario tiene un solo cronómetro activo en toda la aplicación (409 si lo inicia en otro ticket) y, si otro agente lo corre en el ticket, la ficha muestra el chip «Cronómetro activo: …».",
+    "modulos": [
+      "tickets"
+    ],
+    "versionIntroducida": "4.9",
+    "tipo": "usuario",
+    "verMas": "modulo.tickets"
+  },
+  {
+    "slug": "presupuesto-organizacion",
+    "termino": "Presupuesto de organización",
+    "definicion": "Límite mensual opcional de consumo de API fijado en el formulario de la organización («Presupuesto API (mensual)», en la moneda de facturación): el informe de uso muestra el % consumido por cuenta con el chip «Excedido» al superarlo, y los administradores de la organización reciben alertas in-app al 80 % y al 100 % (deduplicadas por mes y umbral).",
+    "modulos": [
+      "orgs",
+      "admin"
+    ],
+    "versionIntroducida": "4.9",
+    "tipo": "administracion",
+    "verMas": "modulo.admin"
+  },
+  {
+    "slug": "nexobot",
+    "termino": "Nexobot",
+    "definicion": "El asistente de inteligencia artificial de Nexo TI: un usuario sintético persistente (sin contraseña, no puede iniciar sesión) que atiende el chat interno del equipo y el chat de soporte del portal. Responde únicamente con artículos publicados de la base de conocimiento, cita la fuente, firma «— Nexobot (asistente IA)» y ofrece escalar a una persona cuando no hay base suficiente o el tema es crítico.",
+    "modulos": [
+      "chat-flotante",
+      "admin"
+    ],
+    "relacionados": [
+      "mcp",
+      "base-de-conocimiento"
+    ]
+  },
+  {
+    "slug": "mcp",
+    "termino": "MCP (Model Context Protocol)",
+    "definicion": "Protocolo abierto que estandariza cómo una aplicación expone herramientas, recursos y plantillas a clientes de inteligencia artificial. El servidor MCP de Nexo TI (puerto 3004) convierte la API en una superficie autodescriptiva para agentes externos: cada invocación se autentica con un token de API, hereda sus alcances y cuotas, y queda en la bitácora.",
+    "modulos": [
+      "admin"
+    ],
+    "relacionados": [
+      "token-api",
+      "alcance-token"
+    ]
+  },
+  {
+    "slug": "borrador-ia",
+    "termino": "Borrador IA",
+    "definicion": "Sugerencia de respuesta generada por la capa de IA en el compositor de un ticket: usa el contexto del caso (título, descripción, hilo reciente) y los artículos relevantes de la base de conocimiento. El borrador nunca se envía solo — el agente lo revisa y edita antes de responder.",
+    "modulos": [
+      "tickets"
+    ],
+    "relacionados": [
+      "nexobot",
+      "respuesta-guardada"
+    ]
+  }
+]

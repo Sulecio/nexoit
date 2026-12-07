@@ -1,0 +1,3398 @@
+{
+  "version": "5.0.0",
+  "generado": "2026-11-19",
+  "modulos": [
+    {
+      "id": "dashboard",
+      "nombre": "Panel",
+      "grupo": "Operación",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Panel de control tipo workspace con 13 widgets personalizables e indicadores generales del departamento.",
+      "funcionalidades": [
+        {
+          "id": "dashboard.widgets",
+          "nombre": "Workspace de widgets personalizable",
+          "descripcion": "Cada bloque del panel es un widget que se puede ocultar, reordenar y arrastrar; la disposición persiste en localStorage (nexoti.dashboard.widgets).",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.dashboard",
+          "fuente": "src/components/nexoti/views/dashboard-view.tsx"
+        },
+        {
+          "id": "dashboard.kpis-generales",
+          "nombre": "Indicadores clave",
+          "descripcion": "Widget de KPIs del departamento: volumen de tickets, activos, SLA y estado general alimentados por /api/dashboard.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.dashboard",
+          "fuente": "src/components/nexoti/views/dashboard-view.tsx, src/app/api/dashboard/route.ts"
+        },
+        {
+          "id": "dashboard.graficos-mesa",
+          "nombre": "Gráficos de la mesa de servicio",
+          "descripcion": "Widgets de tickets por estado, por prioridad, tendencia de creación por mes y distribución por canal de entrada (recharts).",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.dashboard",
+          "fuente": "src/components/nexoti/views/dashboard-view.tsx"
+        },
+        {
+          "id": "dashboard.carga-agente",
+          "nombre": "Carga por agente",
+          "descripcion": "Widget con la carga de trabajo asignada a cada agente del equipo para detectar desbalanceos.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.dashboard",
+          "fuente": "src/components/nexoti/views/dashboard-view.tsx"
+        },
+        {
+          "id": "dashboard.sla-csat",
+          "nombre": "SLA, vencidos y satisfacción (CSAT)",
+          "descripcion": "Widget de SLA y vencidos más widget de satisfacción del cliente con el promedio de encuestas CSAT respondidas.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.dashboard",
+          "fuente": "src/components/nexoti/views/dashboard-view.tsx"
+        },
+        {
+          "id": "dashboard.incidencias-vencimientos",
+          "nombre": "Incidencias activas y vencimientos próximos",
+          "descripcion": "Widgets con las incidencias del sistema activas y los vencimientos próximos de contratos, licencias y garantías.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.dashboard",
+          "fuente": "src/components/nexoti/views/dashboard-view.tsx"
+        },
+        {
+          "id": "dashboard.panorama-actividad",
+          "nombre": "Panorama general y actividad reciente",
+          "descripcion": "Widget de panorama general del parque tecnológico y feed de actividad reciente de tickets, activos y entidades.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.dashboard",
+          "fuente": "src/components/nexoti/views/dashboard-view.tsx, src/app/api/activity/route.ts"
+        }
+      ],
+      "conceptosClave": [
+        "widgets-panel",
+        "sla",
+        "csat"
+      ],
+      "relacionados": [
+        "tickets",
+        "issues",
+        "suppliers",
+        "reports"
+      ]
+    },
+    {
+      "id": "tickets",
+      "nombre": "Mesa de servicio",
+      "grupo": "Operación",
+      "roles": [
+        "admin",
+        "agente",
+        "solicitante"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Núcleo de atención de incidentes, solicitudes y cambios con SLA, escalamiento, vistas guardadas, fusión, CSAT, trabajo avanzado (tiempo con cronómetro en vivo, aprobaciones multinivel, padre-hijo y pausas de SLA) y productividad del agente.",
+      "funcionalidades": [
+        {
+          "id": "tickets.colas-filtros",
+          "nombre": "Colas predefinidas y filtros",
+          "descripcion": "Chips de colas (todos, abiertos, míos…) más FilterBar con búsqueda con debounce y filtros de estado, prioridad, tipo, tema, origen y sede.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/route.ts"
+        },
+        {
+          "id": "tickets.vistas-guardadas",
+          "nombre": "View Builder: vistas guardadas",
+          "descripcion": "Guarda filtros + columnas + orden como vistas reutilizables, propias o compartidas con todos los agentes de la mesa (chip con icono de usuarios).",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/lib/nexoti/hooks-tickets.ts, src/app/api/views/route.ts"
+        },
+        {
+          "id": "tickets.columnas-orden",
+          "nombre": "Columnas visibles y ordenamiento",
+          "descripcion": "Popover de columnas configurables (mínimo 2) y cabeceras clicables que ordenan la lista por cualquier columna en asc/desc.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.kpis-cola",
+          "nombre": "KPIs de la cola",
+          "descripcion": "Cinco mini-tarjetas calculadas sobre la cola actual: abiertos, sin asignar, vencidos (SLA), escalados y resueltos del mes.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.lista-atajos-jk",
+          "nombre": "Navegación de lista con j/k",
+          "descripcion": "Las teclas j/k mueven el resaltado de fila, o/Enter abren el detalle resaltado y n abre el formulario de nuevo ticket.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/lib/nexoti/use-hotkeys.ts"
+        },
+        {
+          "id": "tickets.export-csv",
+          "nombre": "Exportación CSV",
+          "descripcion": "Exporta la cola filtrada actual a tickets-nexoti.csv con código, título, tipo, prioridad, estado, origen, solicitante, asignado y SLA.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/lib/nexoti/api.ts"
+        },
+        {
+          "id": "tickets.form-creacion",
+          "nombre": "Alta y edición de tickets",
+          "descripcion": "Formulario donde el tema de ayuda enruta prioridad sugerida, departamento, SLA y campos personalizados dinámicos; admite solicitante externo y activo vinculado.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-form.tsx, src/app/api/help-topics/route-helper.ts"
+        },
+        {
+          "id": "tickets.matriz-prioridad",
+          "nombre": "Matriz de prioridad sugerida (urgencia × impacto)",
+          "descripcion": "Ejes ITIL urgencia e impacto: al elegir ambos, la matriz configurable sugiere la prioridad; el ajuste manual del agente siempre prevalece.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-form.tsx, src/lib/nexoti/priority-matrix.ts, src/components/nexoti/priority-matrix-editor.tsx"
+        },
+        {
+          "id": "tickets.detalle",
+          "nombre": "Detalle con 6 pestañas",
+          "descripcion": "Sheet de detalle con pestañas Hilo, Tareas, Solicitante, Historial, Activo y Acciones, más ficha de datos y badges de estado/prioridad/origen.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/[id]/route.ts"
+        },
+        {
+          "id": "tickets.detalle-fullscreen-deeplink",
+          "nombre": "Pantalla completa y deep-link",
+          "descripcion": "Botón de pantalla completa del detalle, apertura en nueva pestaña y deep-link ?ticket=TCK-… que resuelve el código y abre el detalle.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.4",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/page.tsx"
+        },
+        {
+          "id": "tickets.hilo-markdown",
+          "nombre": "Hilo conversacional con Markdown",
+          "descripcion": "Mensaje original y respuestas renderizados con Markdown GFM compacto; mensajes colapsables individualmente o todos a la vez; eventos de sistema en fila delgada.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.4",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/components/nexoti/markdown-editor.tsx"
+        },
+        {
+          "id": "tickets.notas-internas",
+          "nombre": "Respuesta vs nota interna",
+          "descripcion": "Toggle del compositor entre Respuesta al solicitante y Nota interna (ámbito ámbar) que no llega al solicitante; límite de 4000 caracteres validado al enviar.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/[id]/comments/route.ts"
+        },
+        {
+          "id": "tickets.adjuntos-hilo",
+          "nombre": "Adjuntos del hilo",
+          "descripcion": "Chips de adjuntos de la descripción y de cada respuesta con icono según tipo, tamaño en KB y apertura en pestaña nueva vía /api/files/[id].",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/files/[id]/route.ts"
+        },
+        {
+          "id": "tickets.respuestas-guardadas",
+          "nombre": "Respuestas guardadas (canned)",
+          "descripcion": "Popover con búsqueda que inserta respuestas reutilizables activas al final del texto del compositor.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/canned-responses/route.ts"
+        },
+        {
+          "id": "tickets.text-modules",
+          "nombre": "Módulos de texto con «::»",
+          "descripcion": "Escribir :: en el compositor abre un picker de módulos de texto filtrables por tema de ayuda; flechas/Enter/Tab seleccionan y reemplazan el token dejando el cursor en posición.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/text-module-picker.tsx, src/components/nexoti/views/tickets-view.tsx, src/app/api/text-modules/route.ts"
+        },
+        {
+          "id": "tickets.borradores",
+          "nombre": "Borradores autosave y compartidos",
+          "descripcion": "Guardado automático del borrador personal por ticket (se restaura al recargar) y borradores compartidos por equipo: consultar los del equipo y publicar el propio como compartido.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/lib/nexoti/use-ticket-draft.ts, src/app/api/tickets/[id]/drafts/route.ts, src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.firma",
+          "nombre": "Firma del agente",
+          "descripcion": "La firma definida en Preferencias se inserta una sola vez por ticket y sesión al enfocar el compositor, si el usuario mantiene usarFirma activo.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/users/me/preferences/route.ts"
+        },
+        {
+          "id": "tickets.traffic-cop",
+          "nombre": "Traffic Cop (colisión al enviar)",
+          "descripcion": "Antes de enviar revalida el ticket: si cambió mientras el agente escribía (otra persona respondió/escaló), ofrece Ver cambios o Enviar de todos modos sin perder el texto.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.presencia-colision",
+          "nombre": "Presencia y aviso de colisión",
+          "descripcion": "Latido cada 15 s por sesión: si otro agente está viendo el mismo ticket se muestra el aviso «Posible colisión» con los nombres; el campo «Atendiendo como» fija la identidad mostrada.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/[id]/presence/route.ts"
+        },
+        {
+          "id": "tickets.tareas",
+          "nombre": "Tareas del ticket",
+          "descripcion": "Checklist interno con barra de progreso, vencimiento y fecha de completado; el cierre del ticket queda bloqueado con tareas pendientes.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/[id]/tasks/route.ts"
+        },
+        {
+          "id": "tickets.colaboradores-cc",
+          "nombre": "Colaboradores (CC)",
+          "descripcion": "Alta y baja de colaboradores en copia del hilo con validación de nombre y correo en cliente.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/[id]/collaborators/route.ts"
+        },
+        {
+          "id": "tickets.gestion-acciones",
+          "nombre": "Gestión desde Acciones",
+          "descripcion": "Cambio de estado, prioridad (con horas SLA), asignación a agente, equipo, transferencia a departamento y tema de ayuda; flujo sugerido Abierto → En progreso → Resuelto → Cerrado.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.sla-escalamiento",
+          "nombre": "SLA y escalamiento automático",
+          "descripcion": "Fecha de vencimiento SLA por prioridad con badges Vencido/Por vencer; el barrido del gateway marca vencidos, escala la prioridad y notifica (evento escalamiento en el historial).",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/sweep/route.ts, src/lib/nexoti/helpdesk.ts"
+        },
+        {
+          "id": "tickets.fusion",
+          "nombre": "Fusión de tickets (merge)",
+          "descripcion": "Selección múltiple de tickets no cerrados (los mismos checkboxes que alimentan las acciones en lote) y fusión en un destino: mensajes, tareas e historial se incorporan, los origen se cierran y queda la referencia cruzada.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/[id]/merge/route.ts"
+        },
+        {
+          "id": "tickets.acciones-lote",
+          "nombre": "Acciones en lote",
+          "descripcion": "La selección múltiple de la cola abre una barra flotante para cambiar estado o prioridad, asignar agente o equipo, añadir nota interna o aplicar una macro a hasta 50 tickets con confirmación; cada cambio queda en el historial de cada ticket como evento «lote».",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/app/api/tickets/bulk/route.ts, src/components/nexoti/bulk-actions-bar.tsx"
+        },
+        {
+          "id": "tickets.csat",
+          "nombre": "Encuesta de satisfacción (CSAT)",
+          "descripcion": "Solo el solicitante califica 1-5 con comentario opcional; el agente puede enviar el enlace por correo o copiar el enlace del portal, con chip anti-redundancia Respondida ★N / Pendiente.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/tickets/[id]/survey/route.ts, src/app/api/tickets/[id]/survey-link/route.ts"
+        },
+        {
+          "id": "tickets.panel-360",
+          "nombre": "Panel 360 del solicitante",
+          "descripcion": "Pestaña Solicitante para staff: mini-KPIs (totales/abiertos/resueltos/CSAT), tarjeta de organización, activos asignados clicables y últimos tickets con navegación directa.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/panel-360.tsx, src/app/api/tickets/[id]/requester-context/route.ts, src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.modo-focus",
+          "nombre": "Modo focus",
+          "descripcion": "Barra de cola a pantalla completa con posición «n / total»: Enviar y siguiente o Resolver y siguiente avanzan por la cola; se activa con f o el botón Modo focus.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.vinculo-incidencia",
+          "nombre": "Vinculación con incidencias",
+          "descripcion": "Vincula o desvincula el ticket a una incidencia abierta (Status Page) para agrupar reportes del mismo incidente mayor.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx, src/app/api/issues/route.ts"
+        },
+        {
+          "id": "tickets.historial-eventos",
+          "nombre": "Historial de eventos",
+          "descripcion": "Línea de tiempo con icono por tipo (estado, asignación, prioridad, escalamiento, fusión, correo, encuesta…) y autor de cada cambio.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.activo-vinculado",
+          "nombre": "Activo vinculado y tickets relacionados",
+          "descripcion": "Pestaña Activo con la ficha del activo (tipo, serie, asignado, garantía) y la lista de otros tickets del mismo activo.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.vista-yo",
+          "nombre": "Vistas guardadas dinámicas («yo»)",
+          "descripcion": "La vista compartida «Mis abiertos asignados» filtra por el responsable que la aplica (token dinámico): al guardar una vista con el propio usuario en «Asignado a» queda marcada como «yo» y se resuelve al usuario de la sesión en cada aplicación, aunque la vista sea compartida o el usuario cambie de rol.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.6.1",
+          "documentadoEn": "modulo.tickets",
+          "requiereContexto": false
+        },
+        {
+          "id": "tickets.vista-url",
+          "nombre": "Vista activa en la URL (?view=)",
+          "descripcion": "La vista guardada activa de la mesa de servicio se refleja en la URL como ?view=<id> (deep-link compartible, mismo patrón que ?ticket=): al abrir el enlace la vista se restaura cuando las vistas y la sesión están listas, y un id huérfano (vista borrada o enlace inválido) se limpia de la URL sin error.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "tickets.tiempo-trabajado",
+          "nombre": "Tiempo trabajado del ticket",
+          "descripcion": "Pestaña Avanzado del detalle: total dedicado en formato compacto («1h 15m») y registro de minutos (1-1440) con descripción; el historial muestra el autor de cada entrada y cada registro puede borrarlo su autor o un administrador.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-advanced.tsx, src/app/api/tickets/[id]/time/route.ts"
+        },
+        {
+          "id": "tickets.aprobaciones",
+          "nombre": "Aprobaciones de ticket",
+          "descripcion": "Solicitud de aprobación a un agente o administrador con comentario; el aprobador decide aprobar o rechazar, con estados pendiente/aprobado/rechazado, notificaciones in-app al aprobador y al asignado, y eventos en el historial del ticket.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-advanced.tsx, src/app/api/tickets/[id]/approvals/route.ts"
+        },
+        {
+          "id": "tickets.padre-hijo",
+          "nombre": "Jerarquía padre-hijo de tickets",
+          "descripcion": "Campo «Ticket padre (opcional)» en el formulario de creación con buscador por código o título; desde la pestaña Avanzado se consultan el padre (clic y se abre) y los hijos, se vincula por código o se desvincula, con validación anti-ciclo.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-form.tsx, src/components/nexoti/ticket-advanced.tsx"
+        },
+        {
+          "id": "tickets.pausas-sla",
+          "nombre": "Pausas del SLA",
+          "descripcion": "«Pausar SLA» con motivo congela el vencimiento (chip «SLA en pausa» en la ficha) y «Reanudar SLA» extiende la fecha por los minutos pausados (toast «+Xm añadidos al SLA»); el historial de pausas guarda las duraciones y los tickets pausados no aparecen como vencidos ni los escala el barrido.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-advanced.tsx, src/app/api/tickets/[id]/pauses/route.ts"
+        },
+        {
+          "id": "tickets.cronometro-vivo",
+          "nombre": "Cronómetro de trabajo en vivo",
+          "descripcion": "«Iniciar cronómetro» en la pestaña Avanzado arranca un contador en vivo (hh:mm:ss) y «Detener» registra la entrada de tiempo automáticamente (1-1440 min); un solo cronómetro activo por usuario (409 si se intenta en otro ticket) y chip «Cronómetro activo: …» si lo corre otro agente.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-advanced.tsx, src/app/api/tickets/[id]/timer/route.ts"
+        },
+        {
+          "id": "tickets.cadenas-aprobacion",
+          "nombre": "Cadenas de aprobación multinivel (niveles 1-5)",
+          "descripcion": "Al solicitar una aprobación se elige el nivel (1-5): los aprobadores del mismo nivel deciden en paralelo (todos deben aprobar) y los niveles superiores se activan al completarse los inferiores, con notificación al aprobador de turno; un rechazo detiene la cadena (candado «Detenida por rechazo») y el resumen «Cadena: X aprobados · Y rechazados · Z pendientes» corona con el badge «Completa».",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.tickets",
+          "fuente": "src/components/nexoti/ticket-advanced.tsx, src/app/api/tickets/[id]/approvals/route.ts"
+        },
+        {
+          "id": "tickets.pausas-sla-reglas",
+          "nombre": "Pausas automáticas de SLA (reglas)",
+          "descripcion": "Las reglas de automatización cuentan con las acciones «Pausar SLA» (con motivo de hasta 200 caracteres) y «Reanudar SLA» (extiende el vencimiento por lo pausado), con la misma lógica que la pausa manual de la pestaña Avanzado; se omiten sin error si el ticket está resuelto/cerrado, ya está en pausa o no tiene SLA.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.automatizacion",
+          "fuente": "src/lib/nexoti/automation/engine.ts, src/app/api/tickets/[id]/pauses/route.ts"
+        },
+        {
+          "id": "tickets.borrador-ia",
+          "nombre": "Borrador IA en la respuesta",
+          "descripcion": "Botón «Borrador IA» en el compositor de respuesta: genera un borrador con el contexto del ticket (título, descripción, hilo reciente) y los artículos relevantes de la base de conocimiento; cae en el compositor para editarlo antes de enviar, con aviso de las citas usadas.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "5.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.asistente-ia",
+          "fuente": "src/app/api/ai/draft/route.ts, src/components/nexoti/views/tickets-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "sla",
+        "escalamiento",
+        "modo-focus",
+        "text-modules",
+        "csat",
+        "panel-360",
+        "borradores-compartidos",
+        "traffic-cop",
+        "matriz-prioridades",
+        "tema-ayuda",
+        "vistas-guardadas",
+        "notas-internas",
+        "fusion-tickets",
+        "presencia-colision",
+        "firma-usuario",
+        "macro",
+        "tiempo-trabajado",
+        "aprobacion-ticket",
+        "ticket-padre-hijo",
+        "pausa-sla",
+        "cronometro-trabajo",
+        "cadena-aprobacion"
+      ],
+      "relacionados": [
+        "chat",
+        "kb",
+        "orgs",
+        "assets",
+        "issues",
+        "portal",
+        "atajos"
+      ]
+    },
+    {
+      "id": "chat",
+      "nombre": "Chat interno",
+      "grupo": "Operación",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "3.0",
+      "resumen": "Mensajería interna del equipo TI en tiempo real (mini-servicio socket.io) con canales directos, de equipo y de soporte de portal.",
+      "funcionalidades": [
+        {
+          "id": "chat.canales",
+          "nombre": "Lista de canales en vivo",
+          "descripcion": "Lista con icono por tipo (directo, equipo, soporte), preview del último mensaje, tiempo relativo y badge de no leídos, ordenada por actividad y refrescada con el evento message:new.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat",
+          "fuente": "src/components/nexoti/views/chat-view.tsx, src/app/api/chat/channels/route.ts"
+        },
+        {
+          "id": "chat.nuevo-chat",
+          "nombre": "Nuevo chat directo o de equipo",
+          "descripcion": "Diálogo para iniciar chat directo desde el directorio (/api/chat/users) o crear un canal de equipo con nombre y selección múltiple de miembros.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat",
+          "fuente": "src/components/nexoti/views/chat-view.tsx, src/app/api/chat/users/route.ts"
+        },
+        {
+          "id": "chat.hilo-tiempo-real",
+          "nombre": "Hilo en tiempo real",
+          "descripcion": "Hilo del canal con motor compartido chat/chat-thread: socket en vivo, presencia en línea, envío optimista y reconexión manual si el gateway cae.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat",
+          "fuente": "src/components/nexoti/chat/chat-thread.tsx, src/lib/nexoti/use-chat.ts, mini-services/chat-service/index.ts"
+        },
+        {
+          "id": "chat.adjuntos-staging",
+          "nombre": "Adjuntos con staging",
+          "descripcion": "Adjuntos con allowlist de extensiones, máx 10 MB y 5 por mensaje: suben a staging (24 h de vigencia) y si el envío falla el texto y las chips se restauran.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.4.5",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.chat",
+          "fuente": "src/components/nexoti/chat/composer.tsx, src/app/api/chat/upload/route.ts"
+        },
+        {
+          "id": "chat.presencia",
+          "nombre": "Directorio y presencia",
+          "descripcion": "Directorio de usuarios con estado en línea (punto verde) y chips de avatar con tooltip en los canales de equipo.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat",
+          "fuente": "src/components/nexoti/views/chat-view.tsx, src/components/nexoti/chat/types.ts"
+        },
+        {
+          "id": "chat.canal-soporte",
+          "nombre": "Canales de soporte del portal",
+          "descripcion": "Canales support: creados por el widget del portal del cliente para que el personal TI atienda a los solicitantes desde la consola.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.chat",
+          "fuente": "src/app/api/chat/portal/support-channel/route.ts, src/components/nexoti/views/chat-view.tsx"
+        },
+        {
+          "id": "chat.badge-navegacion",
+          "nombre": "Badge de no leídos en la navegación",
+          "descripcion": "El ítem Chat del sidebar muestra el número de mensajes no leídos (ChatNavBadge) sincronizado con las notificaciones del socket.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat",
+          "fuente": "src/components/nexoti/chat/nav-badge.tsx, src/components/nexoti/app-shell.tsx"
+        },
+        {
+          "id": "chat.nexobot",
+          "nombre": "Nexobot, asistente IA del chat",
+          "descripcion": "Asistente con identidad propia en el directorio (distintivo «asistente IA», presencia en línea): responde en conversaciones directas del equipo y en el canal de soporte del portal con citas de la base de conocimiento, firma «— Nexobot (asistente IA)», badge «IA» en sus mensajes y política de escalado configurable.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "5.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.asistente-ia",
+          "fuente": "mini-services/chat-service/lib/nexobot.ts"
+        }
+      ],
+      "conceptosClave": [
+        "staging-adjuntos",
+        "canal-soporte",
+        "presencia-colision"
+      ],
+      "relacionados": [
+        "chat-flotante",
+        "portal",
+        "tickets"
+      ]
+    },
+    {
+      "id": "issues",
+      "nombre": "Incidencias",
+      "grupo": "Operación",
+      "roles": [
+        "admin",
+        "agente",
+        "solicitante"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Incidencias mayores que afectan servicios: KPIs, timeline de actualizaciones, vinculación de tickets y publicación en la página de estado.",
+      "funcionalidades": [
+        {
+          "id": "issues.kpis",
+          "nombre": "KPIs de incidencias",
+          "descripcion": "Chips con incidencias activas, resueltas en la última semana y total registrado.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.issues",
+          "fuente": "src/components/nexoti/views/issues-view.tsx"
+        },
+        {
+          "id": "issues.lista-filtros",
+          "nombre": "Lista, búsqueda y filtros",
+          "descripcion": "Búsqueda por código, título o descripción con debounce y filtros por estado y severidad.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.issues",
+          "fuente": "src/components/nexoti/views/issues-view.tsx, src/app/api/issues/route.ts"
+        },
+        {
+          "id": "issues.detalle-timeline",
+          "nombre": "Detalle con timeline y duración en vivo",
+          "descripcion": "Panel de detalle con duración transcurriendo en vivo (o duración total si está resuelta), severidad, servicios afectados y timeline de actualizaciones.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.issues",
+          "fuente": "src/components/nexoti/views/issues-view.tsx, src/app/api/issues/[id]/updates/route.ts"
+        },
+        {
+          "id": "issues.vincular-tickets",
+          "nombre": "Vincular y desvincular tickets",
+          "descripcion": "Desde el detalle se vinculan tickets abiertos a la incidencia para agrupar reportes duplicados del mismo incidente.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.issues",
+          "fuente": "src/components/nexoti/views/issues-view.tsx"
+        },
+        {
+          "id": "issues.creacion",
+          "nombre": "Registro de incidente",
+          "descripcion": "Alta con severidad, servicios afectados (lista editable) y mensaje inicial visible en la página de estado del portal.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.issues",
+          "fuente": "src/components/nexoti/views/issues-view.tsx"
+        },
+        {
+          "id": "issues.pagina-estado",
+          "nombre": "Página de estado pública",
+          "descripcion": "Las incidencias y sus actualizaciones se publican en la página de estado del portal del cliente (con historial de resueltas).",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.issues",
+          "fuente": "src/components/nexoti/portal/portal-status-page.tsx, src/app/api/issues/route.ts"
+        }
+      ],
+      "conceptosClave": [
+        "pagina-estado"
+      ],
+      "relacionados": [
+        "portal",
+        "tickets",
+        "dashboard"
+      ]
+    },
+    {
+      "id": "projects",
+      "nombre": "Proyectos y tareas",
+      "grupo": "Operación",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Trabajos, mantenimientos y planificación con diagrama de Gantt CPM, línea base, ruta crítica, indicadores PERT/EVM y exportaciones.",
+      "funcionalidades": [
+        {
+          "id": "projects.lista-proyectos",
+          "nombre": "Lista de proyectos con KPIs",
+          "descripcion": "Tarjetas de proyectos con KPIs (activos, en riesgo: terminan en ≤ 7 días), filtros y acciones de apertura en Gantt.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/views/projects-view.tsx, src/app/api/projects/route.ts"
+        },
+        {
+          "id": "projects.detalle-cpm",
+          "nombre": "Detalle con resumen del cronograma",
+          "descripcion": "Detalle del proyecto con el resumen CPM: duración en días laborables, número de tareas críticas y holgura mínima, más salto directo al Gantt.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/views/projects-view.tsx, src/app/api/projects/[id]/gantt/route.ts"
+        },
+        {
+          "id": "projects.lista-tareas",
+          "nombre": "Lista de tareas",
+          "descripcion": "Pestaña de tareas con KPIs (hechas este mes), filtros, acciones rápidas de estado y acceso al formulario de planificación.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/views/projects-view.tsx, src/app/api/tasks/route.ts"
+        },
+        {
+          "id": "projects.form-tarea",
+          "nombre": "Formulario de tarea con planificación y PERT",
+          "descripcion": "Alta/edición de tarea con duración, dependencias, hitos y estimaciones PERT (optimista/más probable/pesimista) para las tareas críticas.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.3",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/task-form.tsx, src/app/api/tasks/[id]/schedule/route.ts"
+        },
+        {
+          "id": "projects.gantt",
+          "nombre": "Diagrama de Gantt interactivo",
+          "descripcion": "Gantt con WBS jerárquico, hitos en rombo, dependencias, sombreado de días no laborables, marcador de hoy y colapso de grupos.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/gantt/gantt-chart.tsx, src/components/nexoti/views/projects-view.tsx"
+        },
+        {
+          "id": "projects.gantt-zoom",
+          "nombre": "Zoom día / semana / mes",
+          "descripcion": "Selector de escala temporal del Gantt (34/9/3.2 px por día); en móvil la escala queda fija en semanas.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/gantt/gantt-chart.tsx, src/components/nexoti/gantt/gantt-utils.ts"
+        },
+        {
+          "id": "projects.ruta-critica",
+          "nombre": "Ruta crítica y «solo crítica»",
+          "descripcion": "Resaltado de la ruta crítica calculada por CPM y conmutador para ver únicamente las tareas críticas del cronograma.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/gantt/gantt-chart.tsx, src/lib/nexoti/cpm.ts, scripts/cpm-gate.ts"
+        },
+        {
+          "id": "projects.linea-base",
+          "nombre": "Línea base",
+          "descripcion": "Fijar línea base congela el plan original para comparar plan vs. real (fechas baselineStart/End en el diagrama y fecha de fijación visible).",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/app/api/projects/[id]/baseline/route.ts, src/components/nexoti/views/projects-view.tsx"
+        },
+        {
+          "id": "projects.reprogramacion-arrastre",
+          "nombre": "Reprogramación por arrastre",
+          "descripcion": "En escritorio las barras se arrastran para mover o redimensionar (solo ratón) y Alt+flechas mueve 1 día (Alt+Shift redimensiona); el servidor recalcula el CPM y pinta el resultado real.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.3",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/gantt/gantt-chart.tsx, src/app/api/tasks/[id]/schedule/route.ts"
+        },
+        {
+          "id": "projects.indicadores-pert-evm",
+          "nombre": "Panel de indicadores (PERT/EVM)",
+          "descripcion": "Subpestaña Indicadores: SPI/CPI/EAC con salud ponderada, curva S (PV/EV/AC), burndown semanal, PERT probabilístico (σ, probabilidad de fecha) y ruta crítica PERT vs CPM.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.3",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/gantt/indicators-panel.tsx, src/lib/nexoti/pert.ts, src/lib/nexoti/evm.ts, src/app/api/projects/[id]/indicators/route.ts"
+        },
+        {
+          "id": "projects.exportaciones",
+          "nombre": "Exportación del cronograma",
+          "descripcion": "Exporta el Gantt como PNG (render en cliente), CSV o PDF descargados del endpoint de exportación del proyecto.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.3",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/lib/nexoti/gantt-export-png.ts, src/lib/nexoti/gantt-export-pdf.ts, src/app/api/projects/[id]/export/route.ts"
+        },
+        {
+          "id": "projects.dependencias",
+          "nombre": "Dependencias con detección de ciclos",
+          "descripcion": "Gestión de dependencias fin-inicio entre tareas; si se forma un ciclo el cronograma no se calcula y se muestra el banner con las relaciones a corregir.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/app/api/tasks/[id]/dependencies/route.ts, src/components/nexoti/views/projects-view.tsx"
+        },
+        {
+          "id": "projects.modo-degradado",
+          "nombre": "Modo degradado del Gantt",
+          "descripcion": "Las tareas sin duración planificada se muestran en modo compatibilidad como barras de 1 día ancladas a su vencimiento hasta que se les edite la duración.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/views/projects-view.tsx, src/lib/nexoti/gantt-server.ts"
+        },
+        {
+          "id": "projects.export-csv",
+          "nombre": "Exportación CSV de proyectos y tareas",
+          "descripcion": "Exporta los listados de proyectos y de tareas filtrados a CSV desde la cabecera de cada pestaña.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.projects",
+          "fuente": "src/components/nexoti/views/projects-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "ruta-critica",
+        "linea-base",
+        "modo-degradado",
+        "cpm",
+        "pert",
+        "evm",
+        "curva-s",
+        "holgura",
+        "wbs"
+      ],
+      "relacionados": [
+        "reports",
+        "assets",
+        "dashboard"
+      ]
+    },
+    {
+      "id": "assets",
+      "nombre": "Inventario",
+      "grupo": "Recursos",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Activos tecnológicos de la empresa: CRUD completo, especificaciones, acceso remoto, sistemas operativos, fotos e historial.",
+      "funcionalidades": [
+        {
+          "id": "assets.lista-filtros",
+          "nombre": "Lista, búsqueda y filtros",
+          "descripcion": "Tabla paginada de activos con búsqueda con debounce y filtros por tipo, estado, sede y otros criterios del FilterBar.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/views/assets-view.tsx, src/app/api/assets/route.ts"
+        },
+        {
+          "id": "assets.kpis",
+          "nombre": "KPIs de inventario",
+          "descripcion": "Tarjetas de indicadores del parque: totales por estado (en uso, stock, mantenimiento, baja…) calculados sobre la lista.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/views/assets-view.tsx"
+        },
+        {
+          "id": "assets.form",
+          "nombre": "Alta y edición con especificaciones",
+          "descripcion": "Formulario con tipo, marca/modelo, serie, especificaciones ampliadas (CPU, RAM, disco, GPU y monitores), asignación, sede y ubicación.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/asset-form.tsx"
+        },
+        {
+          "id": "assets.detalle",
+          "nombre": "Detalle con historial",
+          "descripcion": "Ficha del activo con pestañas de tickets vinculados y de mantenimientos/tareas, más datos de asignación y garantía.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/views/assets-view.tsx, src/app/api/assets/[id]/route.ts"
+        },
+        {
+          "id": "assets.acceso-remoto",
+          "nombre": "Acceso remoto",
+          "descripcion": "Herramienta de soporte remoto del activo (RustDesk/AnyDesk/Otra) con identificador y botón de copiar al portapapeles.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/asset-form.tsx, src/components/nexoti/views/assets-view.tsx"
+        },
+        {
+          "id": "assets.so-instalados",
+          "nombre": "Sistemas operativos instalados",
+          "descripcion": "Selección múltiple de familias y versiones del catálogo administrable; el activo guarda un snapshot por lo que editar el catálogo no rompe el historial.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/asset-form.tsx, src/lib/nexoti/asset-os.ts, src/components/nexoti/admin-os-catalog.tsx"
+        },
+        {
+          "id": "assets.galeria-fotos",
+          "nombre": "Galería de fotos",
+          "descripcion": "Hasta 5 fotos por activo con subida real (/api/uploads), grid de miniaturas y lightbox con navegación.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.1",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/views/assets-view.tsx, src/components/nexoti/image-uploader.tsx"
+        },
+        {
+          "id": "assets.export-csv",
+          "nombre": "Exportación CSV",
+          "descripcion": "Exporta el inventario filtrado a CSV con los datos principales de cada activo.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.assets",
+          "fuente": "src/components/nexoti/views/assets-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "snapshot-so",
+        "acceso-remoto"
+      ],
+      "relacionados": [
+        "tickets",
+        "admin",
+        "projects"
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "nombre": "Infraestructura",
+      "grupo": "Recursos",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Servidores, aplicaciones y servicios del parque con criticidad, entornos, alertas de certificados y mantenimientos vinculados.",
+      "funcionalidades": [
+        {
+          "id": "infrastructure.lista-filtros",
+          "nombre": "Lista, búsqueda y filtros",
+          "descripcion": "Tabla paginada de elementos de infraestructura con búsqueda y filtros por tipo, entorno, criticidad y estado.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.infrastructure",
+          "fuente": "src/components/nexoti/views/infrastructure-view.tsx, src/app/api/infrastructure/route.ts"
+        },
+        {
+          "id": "infrastructure.vista-agrupada",
+          "nombre": "Vista por tipo y tabla completa",
+          "descripcion": "Dos vistas de la lista: agrupada por tipo de elemento (servidor, VM, red, BD, aplicación…) o tabla completa con todas las columnas.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.infrastructure",
+          "fuente": "src/components/nexoti/views/infrastructure-view.tsx"
+        },
+        {
+          "id": "infrastructure.kpis",
+          "nombre": "KPIs de criticidad y estado",
+          "descripcion": "Tarjetas con elementos críticos, caídos o degradados y certificados por vencer para priorizar la atención.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.infrastructure",
+          "fuente": "src/components/nexoti/views/infrastructure-view.tsx"
+        },
+        {
+          "id": "infrastructure.form",
+          "nombre": "Alta y edición de elementos",
+          "descripcion": "Formulario con tipo, entorno, criticidad, host/IP, proveedor, responsable técnico, estado operacional y vencimiento de certificado.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.infrastructure",
+          "fuente": "src/components/nexoti/infra-form.tsx"
+        },
+        {
+          "id": "infrastructure.detalle",
+          "nombre": "Detalle con mantenimientos",
+          "descripcion": "Sheet de detalle del elemento con sus atributos completos y las tareas de mantenimiento vinculadas.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.infrastructure",
+          "fuente": "src/components/nexoti/views/infrastructure-view.tsx"
+        },
+        {
+          "id": "infrastructure.alertas-certificados",
+          "nombre": "Alertas de vencimiento de certificados",
+          "descripcion": "Badges de urgencia por días restantes (Vencido / Vence en N días) y KPI de certificados por vencer sobre certificateExpiresAt.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.infrastructure",
+          "fuente": "src/components/nexoti/views/infrastructure-view.tsx"
+        },
+        {
+          "id": "infrastructure.export-csv",
+          "nombre": "Exportación CSV",
+          "descripcion": "Exporta la lista de infraestructura filtrada a CSV incluyendo el vencimiento de certificados.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.infrastructure",
+          "fuente": "src/components/nexoti/views/infrastructure-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "criticidad"
+      ],
+      "relacionados": [
+        "diagnostics",
+        "tickets",
+        "suppliers"
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "nombre": "Diagnósticos",
+      "grupo": "Recursos",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "4.1.1",
+      "resumen": "Herramientas de red del personal TI: velocidad de salida a Internet del servidor, ruta interna, 12 herramientas de red y escáner IP.",
+      "funcionalidades": [
+        {
+          "id": "diagnostics.velocidad-internet",
+          "nombre": "Salida a Internet del servidor",
+          "descripcion": "Prueba principal multi-proveedor (Cloudflare con respaldo Ookla/OVH/Hetzner/Leaseweb) de bajada, subida y ping desde el propio servidor.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.4.3",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.diagnostics",
+          "fuente": "src/components/nexoti/diagnostics/internet-test.tsx, src/app/api/diagnostics/internet/route.ts"
+        },
+        {
+          "id": "diagnostics.velocidad-lan",
+          "nombre": "Ruta estación ↔ servidor",
+          "descripcion": "Medición secundaria de la velocidad interna con la que la estación del técnico alcanza la plataforma Nexo TI.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.1.1",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.diagnostics",
+          "fuente": "src/components/nexoti/diagnostics/speed-test.tsx, src/app/api/diagnostics/speed/route.ts"
+        },
+        {
+          "id": "diagnostics.herramientas",
+          "nombre": "Herramientas de red",
+          "descripcion": "Paneles de ping, traceroute, DNS, sondeo de puertos, HTTP check, whois, certificado SSL, ARP, NDP, netstat, interfaces y captura de paquetes.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.1.1",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.diagnostics",
+          "fuente": "src/components/nexoti/diagnostics/basic-tools.tsx, src/app/api/diagnostics/route.ts"
+        },
+        {
+          "id": "diagnostics.escaner-ip",
+          "nombre": "Escáner IP",
+          "descripcion": "Advanced IP Scanner por lotes: descubre equipos con puertos abiertos y fabricante estimado.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.1.1",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.diagnostics",
+          "fuente": "src/components/nexoti/diagnostics/ip-scanner.tsx"
+        },
+        {
+          "id": "diagnostics.gate-rol",
+          "nombre": "Acceso reservado al personal TI",
+          "descripcion": "La vista muestra un aviso al solicitante y el API rechaza con 403 a quien no es admin/agente.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.1.1",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.diagnostics",
+          "fuente": "src/components/nexoti/views/diagnostics-view.tsx, src/lib/nexoti/auth.ts"
+        }
+      ],
+      "conceptosClave": [],
+      "relacionados": [
+        "infrastructure",
+        "issues"
+      ]
+    },
+    {
+      "id": "access",
+      "nombre": "Accesos",
+      "grupo": "Recursos",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Solicitudes de acceso y permisos con flujo pendiente → aprobada/rechazada → implementada, justificación y trazabilidad.",
+      "funcionalidades": [
+        {
+          "id": "access.lista-filtros",
+          "nombre": "Lista, búsqueda y filtros",
+          "descripcion": "Tabla paginada de solicitudes con búsqueda con debounce y filtros por estado y tipo de acceso.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.access",
+          "fuente": "src/components/nexoti/views/access-view.tsx, src/app/api/access-requests/route.ts"
+        },
+        {
+          "id": "access.kpis",
+          "nombre": "KPIs de solicitudes",
+          "descripcion": "Tarjetas con pendientes, aprobadas y otros estados calculados sobre la lista filtrada.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.access",
+          "fuente": "src/components/nexoti/views/access-view.tsx"
+        },
+        {
+          "id": "access.flujo",
+          "nombre": "Flujo de aprobación",
+          "descripcion": "Acciones de aprobar, rechazar y marcar implementada; cada transición queda registrada con el aprobador y las fechas del flujo.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.access",
+          "fuente": "src/components/nexoti/views/access-view.tsx, src/app/api/access-requests/[id]/route.ts"
+        },
+        {
+          "id": "access.form",
+          "nombre": "Formulario de solicitud",
+          "descripcion": "Alta con sistemas frecuentes predefinidos (SAP Business One, Microsoft 365, VPN, carpetas…) u «Otro», solicitante, departamento y justificación.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.access",
+          "fuente": "src/components/nexoti/views/access-view.tsx"
+        },
+        {
+          "id": "access.justificacion",
+          "nombre": "Edición de justificación",
+          "descripcion": "Diálogo para crear o editar la justificación de la solicitud antes de someterla a aprobación.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.access",
+          "fuente": "src/components/nexoti/views/access-view.tsx"
+        },
+        {
+          "id": "access.export-csv",
+          "nombre": "Exportación CSV",
+          "descripcion": "Exporta las solicitudes filtradas con sistema, tipo, solicitante, justificación, aprobador y fechas.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.access",
+          "fuente": "src/components/nexoti/views/access-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "flujo-aprobacion"
+      ],
+      "relacionados": [
+        "admin",
+        "tickets"
+      ]
+    },
+    {
+      "id": "suppliers",
+      "nombre": "Proveedores",
+      "grupo": "Gestión",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Proveedores, contratos y licencias en tres pestañas con KPIs de portafolio navegables y alertas de vencimiento.",
+      "funcionalidades": [
+        {
+          "id": "suppliers.proveedores",
+          "nombre": "Gestión de proveedores",
+          "descripcion": "CRUD de proveedores con tipo, datos de contacto y relación con contratos y licencias.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.suppliers",
+          "fuente": "src/components/nexoti/views/suppliers-view.tsx, src/components/nexoti/supplier-forms.tsx, src/app/api/suppliers/route.ts"
+        },
+        {
+          "id": "suppliers.kpis-portafolio",
+          "nombre": "KPIs de portafolio navegables",
+          "descripcion": "Las tarjetas del tab Proveedores (contratos y licencias del portafolio) navegan al tab correspondiente al hacer clic.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.4.5",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.suppliers",
+          "fuente": "src/components/nexoti/views/suppliers-view.tsx, src/components/nexoti/kpi-card.tsx"
+        },
+        {
+          "id": "suppliers.contratos",
+          "nombre": "Gestión de contratos",
+          "descripcion": "Lista de contratos con proveedor, tipo, estado, ciclo de facturación, costo y fechas de vigencia.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.suppliers",
+          "fuente": "src/components/nexoti/views/suppliers-view.tsx, src/app/api/contracts/route.ts"
+        },
+        {
+          "id": "suppliers.contratos-vencimiento",
+          "nombre": "Filtros de vencimiento clicables",
+          "descripcion": "Filtro «Por vencer ≤60d / Vencidos» compartido con licencias; las alertas de vencimiento aplican el filtro con un clic y los badges colorean por urgencia (≤15/≤60 días).",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.4.5",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.suppliers",
+          "fuente": "src/components/nexoti/views/suppliers-view.tsx"
+        },
+        {
+          "id": "suppliers.licencias",
+          "nombre": "Gestión de licencias",
+          "descripcion": "Licencias de software con tipo, asientos, costo y proveedor, más KPIs clicables de la cartera de licencias.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.suppliers",
+          "fuente": "src/components/nexoti/views/suppliers-view.tsx, src/app/api/licenses/route.ts"
+        },
+        {
+          "id": "suppliers.licencias-vencimiento",
+          "nombre": "Alertas de licencias vencidas",
+          "descripcion": "Alerta destacada cuando hay licencias vencidas y filtro rápido de la lista de licencias por vencimiento (paridad con contratos).",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.4.5",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.suppliers",
+          "fuente": "src/components/nexoti/views/suppliers-view.tsx"
+        },
+        {
+          "id": "suppliers.export-csv",
+          "nombre": "Exportación CSV",
+          "descripcion": "Exporta proveedores, contratos o licencias filtrados a CSV desde cada pestaña.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.suppliers",
+          "fuente": "src/components/nexoti/views/suppliers-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "alertas-vencimiento"
+      ],
+      "relacionados": [
+        "reports",
+        "admin",
+        "infrastructure"
+      ]
+    },
+    {
+      "id": "kb",
+      "nombre": "Base de conocimiento",
+      "grupo": "Gestión",
+      "roles": [
+        "admin",
+        "agente",
+        "solicitante"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Categorías y artículos con borrador/publicado, destacados, editor Markdown y publicación pública en el portal.",
+      "funcionalidades": [
+        {
+          "id": "kb.categorias",
+          "nombre": "Gestión de categorías",
+          "descripcion": "Alta, edición y eliminación de categorías para organizar los artículos de la base de conocimiento.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.kb",
+          "fuente": "src/components/nexoti/views/kb-view.tsx, src/app/api/kb/categories/route.ts"
+        },
+        {
+          "id": "kb.articulos",
+          "nombre": "Artículos con borrador/publicado",
+          "descripcion": "Ciclo editorial con estados borrador y publicado, edición completa y eliminación con confirmación.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.kb",
+          "fuente": "src/components/nexoti/views/kb-view.tsx, src/app/api/kb/articles/route.ts"
+        },
+        {
+          "id": "kb.editor-markdown",
+          "nombre": "Editor Markdown",
+          "descripcion": "Editor con barra de herramientas, vista previa integrada y subida real de imágenes desde el dispositivo que se insertan en el cursor.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.kb",
+          "fuente": "src/components/nexoti/markdown-editor.tsx, src/components/nexoti/views/kb-view.tsx"
+        },
+        {
+          "id": "kb.busqueda-filtros",
+          "nombre": "Búsqueda y filtros",
+          "descripcion": "Búsqueda con debounce, filtro por estado (publicado/borrador/destacados) y filtro por categoría con contador.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.kb",
+          "fuente": "src/components/nexoti/views/kb-view.tsx"
+        },
+        {
+          "id": "kb.lector",
+          "nombre": "Lector de artículos",
+          "descripcion": "Lector en diálogo con Markdown GFM renderizado, disponible también para el solicitante en la consola.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.kb",
+          "fuente": "src/components/nexoti/views/kb-view.tsx"
+        },
+        {
+          "id": "kb.destacados-vistas",
+          "nombre": "Destacados y contador de vistas",
+          "descripcion": "Marcar artículos como destacados (con filtro propio) y contador de vistas que se incrementa en el lector del portal.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.kb",
+          "fuente": "src/components/nexoti/views/kb-view.tsx, src/components/nexoti/portal/portal-kb.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "base-conocimiento"
+      ],
+      "relacionados": [
+        "portal",
+        "tickets"
+      ]
+    },
+    {
+      "id": "orgs",
+      "nombre": "Organizaciones",
+      "grupo": "Gestión",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Empresas clientes (cuentas) con usuarios y tickets asociados, datos fiscales normalizados por país y multi-contactos.",
+      "funcionalidades": [
+        {
+          "id": "orgs.lista-busqueda",
+          "nombre": "Lista y búsqueda",
+          "descripcion": "Tabla de organizaciones con búsqueda por nombre con debounce y estados de actividad.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.orgs",
+          "fuente": "src/components/nexoti/views/orgs-view.tsx, src/app/api/organizations/route.ts"
+        },
+        {
+          "id": "orgs.detalle",
+          "nombre": "Detalle de la cuenta",
+          "descripcion": "Sheet con la información de la organización, sus usuarios y los tickets de la cuenta para el contexto completo del cliente.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.orgs",
+          "fuente": "src/components/nexoti/views/orgs-view.tsx, src/app/api/organizations/[id]/route.ts"
+        },
+        {
+          "id": "orgs.datos-fiscales",
+          "nombre": "Identificación tributaria dinámica",
+          "descripcion": "Etiqueta fiscal según país (NIT/CIF/RFC…), contacto y direcciones multivaluadas (4FN) en el formulario de la organización.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.1.1",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.orgs",
+          "fuente": "src/components/nexoti/views/orgs-view.tsx, src/lib/nexoti/org-schema.ts, src/lib/nexoti/constants.ts"
+        },
+        {
+          "id": "orgs.activar",
+          "nombre": "Activar / desactivar",
+          "descripcion": "Interruptor de actividad de la organización con confirmación para eliminar y feedback por toast.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.orgs",
+          "fuente": "src/components/nexoti/views/orgs-view.tsx"
+        },
+        {
+          "id": "orgs.formulario",
+          "nombre": "Alta y edición",
+          "descripcion": "Formulario con país, identificación tributaria, tipo de cuenta, notas y datos de contacto de la organización.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.orgs",
+          "fuente": "src/components/nexoti/views/orgs-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "cuenta-cliente",
+        "identificacion-tributaria"
+      ],
+      "relacionados": [
+        "tickets",
+        "portal",
+        "admin"
+      ]
+    },
+    {
+      "id": "reports",
+      "nombre": "Reportes",
+      "grupo": "Gestión",
+      "roles": [
+        "admin"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Reportes gerenciales para administradores: resumen ejecutivo, rendimiento del equipo, costos TI, operación por sede y bitácora.",
+      "funcionalidades": [
+        {
+          "id": "reports.resumen",
+          "nombre": "Resumen ejecutivo",
+          "descripcion": "KPIs gerenciales: tickets totales y resueltos, TMR de resolución, cumplimiento de mantenimientos, proyectos activos y costo anual de TI.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.reports",
+          "fuente": "src/components/nexoti/views/reports-view.tsx"
+        },
+        {
+          "id": "reports.equipo",
+          "nombre": "Rendimiento del equipo",
+          "descripcion": "Pestaña Equipo: quién resuelve más y quién demora más — carga, SLA, CSAT y tendencia por agente con rango 7/30/90/365 días y exportación.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.reports",
+          "fuente": "src/components/nexoti/reports-agents.tsx, src/app/api/reports/agents/route.ts"
+        },
+        {
+          "id": "reports.costos",
+          "nombre": "Costos de TI",
+          "descripcion": "Costo mensual y anual de contratos, costo anual de licencias y total anual estimado con tablas de detalle por proveedor.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.reports",
+          "fuente": "src/components/nexoti/views/reports-view.tsx"
+        },
+        {
+          "id": "reports.sedes",
+          "nombre": "Operación por sede",
+          "descripcion": "Tickets por sede y activos por sede con gráficos comparativos y resumen por sede para la gerencia multi-sede.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.reports",
+          "fuente": "src/components/nexoti/views/reports-view.tsx"
+        },
+        {
+          "id": "reports.bitacora",
+          "nombre": "Bitácora (auditoría)",
+          "descripcion": "Bitácora de actividad con filtros por entidad y acción, búsqueda y exportación; protegida por clave maestra de auditoría.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.reports",
+          "fuente": "src/components/nexoti/views/reports-view.tsx, src/app/api/audit/route.ts, src/lib/nexoti/audit.ts"
+        },
+        {
+          "id": "reports.solo-admin",
+          "nombre": "Acceso exclusivo de administradores",
+          "descripcion": "Desde la matriz de roles v4.4.2 (RF-99) los reportes gerenciales solo aparecen para admin: el agente no los ve en la navegación.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.reports",
+          "fuente": "src/components/nexoti/app-shell.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "tmr",
+        "csat",
+        "bitacora-auditoria"
+      ],
+      "relacionados": [
+        "dashboard",
+        "tickets",
+        "suppliers",
+        "admin"
+      ]
+    },
+    {
+      "id": "admin",
+      "nombre": "Administración",
+      "grupo": "Sistema",
+      "roles": [
+        "admin"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Catálogos maestros, automatización, seguridad, integraciones y ajustes de la plataforma en 20 pestañas: sedes, departamentos, usuarios, monedas, SO, mesa de servicio, correo, plantillas, SMTP, baneo, marca, datos, base de datos, automatización, webhooks, API y tokens, macros, reportes programados, seguridad y documentación.",
+      "funcionalidades": [
+        {
+          "id": "admin.sedes",
+          "nombre": "Pestaña Sedes",
+          "descripcion": "CRUD de sedes de la organización con tipo y datos principales; base de la estructura multi-sede.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/views/admin-view.tsx, src/app/api/sites/route.ts"
+        },
+        {
+          "id": "admin.departamentos",
+          "nombre": "Pestaña Departamentos",
+          "descripcion": "CRUD de departamentos ligados a sede, usados por el enrutamiento de tickets y los perfiles de usuario.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/views/admin-view.tsx, src/app/api/departments/route.ts"
+        },
+        {
+          "id": "admin.usuarios",
+          "nombre": "Pestaña Usuarios",
+          "descripcion": "CRUD de usuarios con roles, username y perfil laboral; diálogo en 3 secciones (identidad, perfil, contactos 4FN), cambio de contraseña y forzado de cambio.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/views/admin-view.tsx, src/app/api/users/route.ts"
+        },
+        {
+          "id": "admin.monedas",
+          "nombre": "Pestaña Monedas",
+          "descripcion": "Catálogo multimoneda (GTQ/USD/EUR activas por defecto más catálogo mundial); los campos de moneda de toda la plataforma se actualizan al cambiarlo.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-currencies.tsx, src/app/api/currencies/route.ts"
+        },
+        {
+          "id": "admin.os-catalog",
+          "nombre": "Pestaña Sistemas operativos",
+          "descripcion": "Catálogo de SO con familias y versiones: crear, renombrar, reordenar, activar/desactivar y eliminar; los activos guardan snapshot.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-os-catalog.tsx, src/app/api/admin/os-catalog/route.ts"
+        },
+        {
+          "id": "admin.temas-ayuda",
+          "nombre": "Temas de ayuda y campos dinámicos",
+          "descripcion": "Temas que enrutan los tickets (prioridad, departamento, SLA) con formularios de campos personalizados dinámicos runtime v2 (tipos extendidos y visibilidad condicional).",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/app/api/help-topics/route-helper.ts"
+        },
+        {
+          "id": "admin.sla-planes",
+          "nombre": "Planes SLA",
+          "descripcion": "Planes de SLA con horas de gracia asociables a temas de ayuda; definen el vencimiento de los tickets.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/app/api/sla-plans/route.ts"
+        },
+        {
+          "id": "admin.equipos",
+          "nombre": "Equipos",
+          "descripcion": "Equipos de agentes con miembros y conteo de tickets asignados; base de la asignación por equipo y los borradores compartidos.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/app/api/teams/route.ts"
+        },
+        {
+          "id": "admin.respuestas-guardadas",
+          "nombre": "Respuestas guardadas",
+          "descripcion": "Catálogo de canned responses con título, cuerpo Markdown y estado activo para insertarlas en las respuestas de tickets.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/app/api/canned-responses/route.ts"
+        },
+        {
+          "id": "admin.filtros-tickets",
+          "nombre": "Filtros de tickets",
+          "descripcion": "Reglas que se aplican a cada ticket entrante (correo o portal): si coinciden, ejecutan acciones como asignar, priorizar o rechazar.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/app/api/ticket-filters/route.ts"
+        },
+        {
+          "id": "admin.text-modules",
+          "nombre": "Módulos de texto",
+          "descripcion": "Catálogo de fragmentos reutilizables que los agentes insertan con «::» en las respuestas, filtrables por tema de ayuda y con activación individual.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/app/api/text-modules/route.ts"
+        },
+        {
+          "id": "admin.matriz-prioridad",
+          "nombre": "Matriz de prioridad",
+          "descripcion": "Editor de la matriz urgencia × impacto → prioridad que alimenta la sugerencia automática del formulario de tickets.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/priority-matrix-editor.tsx, src/lib/nexoti/priority-matrix.ts"
+        },
+        {
+          "id": "admin.portal-access",
+          "nombre": "Modalidades de acceso del portal",
+          "descripcion": "Radio-cards para definir si los clientes necesitan cuenta: solo autenticados, autenticados y públicos, o público total.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/lib/nexoti/portal-access.ts"
+        },
+        {
+          "id": "admin.correo",
+          "nombre": "Pestaña Correo (entrante)",
+          "descripcion": "Bandejas configurables, simulador de correo entrante para probar el pipeline completo y bitácoras de correos recibidos y notificaciones salientes.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-email.tsx, src/app/api/email-inboxes/route.ts, src/app/api/emails/route.ts"
+        },
+        {
+          "id": "admin.plantillas",
+          "nombre": "Plantillas de correo",
+          "descripcion": "Plantillas editables por tipo de notificación con variables {{ticket.code}}…, vista previa y catálogo de variables agrupadas (incluye las nuevas de v4.5.0).",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-communications.tsx, src/app/api/email-templates/route.ts"
+        },
+        {
+          "id": "admin.smtp",
+          "nombre": "Correo SMTP saliente",
+          "descripcion": "Configuración del SMTP saliente con prueba de envío; los toggles operativos del login (credenciales demo, avisos) viven en Personalización.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/views/admin-view.tsx, src/app/api/admin/smtp/route.ts, src/app/api/admin/smtp/test/route.ts"
+        },
+        {
+          "id": "admin.ban-rules",
+          "nombre": "Reglas de baneo",
+          "descripcion": "Banlist de correos, dominios y asuntos que se rechazan al ingresar; con salto directo a la bitácora de correo para revisar el efecto.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-communications.tsx, src/app/api/ban-rules/route.ts"
+        },
+        {
+          "id": "admin.branding",
+          "nombre": "Personalización de marca",
+          "descripcion": "Logo (300 KB máx), nombre de la organización, textos del hero del portal, color de acento y vista previa en vivo; más toggles operativos del login.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-branding.tsx, src/lib/nexoti/use-branding.ts, src/components/nexoti/views/admin-view.tsx"
+        },
+        {
+          "id": "admin.data-demo",
+          "nombre": "Datos demo",
+          "descripcion": "Operaciones irreversibles sobre la base (restablecer demo, vaciar todo, dejar solo categorías KB, purgar usuarios no admin) que exigen escribir CONFIRMAR y la clave maestra.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "2.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-data.tsx, src/app/api/admin/data/route.ts"
+        },
+        {
+          "id": "admin.database-dual",
+          "nombre": "Base de datos dual",
+          "descripcion": "Diagnóstico de solo lectura: proveedor activo SQLite/MariaDB, paridad de esquemas, tamaño del archivo y comandos CLI copiables para migrar (nunca se migra desde la UI).",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-database.tsx, src/app/api/admin/database/route.ts, src/lib/nexoti/schema-parity.ts"
+        },
+        {
+          "id": "admin.reglas-automatizacion",
+          "nombre": "Reglas de automatización",
+          "descripcion": "Reglas con nombre, disparador (al crear ticket, al actualizar, al comentar o SLA vencido), hasta 10 condiciones que deben cumplirse todas (campo + es/no es/contiene + valor) y hasta 10 acciones en orden (prioridad, estado, asignar agente, asignar equipo, round-robin, escalar, nota interna, notificar a roles); se ejecutan en el servidor desde la pestaña Automatización.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/automatizacion/route.ts, src/lib/nexoti/automation/engine.ts, src/components/nexoti/admin-automatizacion.tsx"
+        },
+        {
+          "id": "admin.prueba-reglas",
+          "nombre": "Prueba de reglas sin cambios (dry-run)",
+          "descripcion": "Evaluación de cualquier regla sobre un ticket existente en modo dry-run: muestra qué haría la regla sin modificar el ticket, antes de activarla o al revisar una existente.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/automatizacion/test/route.ts, src/lib/nexoti/automation/engine.ts"
+        },
+        {
+          "id": "admin.historial-automatizacion",
+          "nombre": "Historial de ejecuciones de automatización",
+          "descripcion": "Registro de cada ejecución de reglas con su resultado y su duración, consultable desde la pestaña Automatización para confirmar qué disparó y cuánto tardó.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/automatizacion/log/route.ts, src/lib/nexoti/automation/engine.ts"
+        },
+        {
+          "id": "admin.webhooks-salientes",
+          "nombre": "Webhooks salientes",
+          "descripcion": "Notificaciones POST a sistemas externos en eventos de tickets (creado, actualizado, comentado o escalado) firmadas con X-Nexoti-Signature (HMAC-SHA256 del cuerpo con el secreto del webhook), con reintentos automáticos, prueba Ping y registro de entregas con estado pendiente/entregado/fallido y respuesta del receptor.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/lib/nexoti/webhooks.ts, src/app/api/webhooks/route.ts, src/app/api/webhooks/[id]/deliveries/route.ts"
+        },
+        {
+          "id": "admin.tokens-api",
+          "nombre": "Tokens personales de API",
+          "descripcion": "Tokens Bearer nexoti_… creados por el personal (el admin ve los de toda la organización, el agente solo los suyos; el solicitante no puede crearlos): actúan como su dueño (heredan su rol), se limitan por 8 alcances, se muestran una sola vez al crearse, son revocables y quedan auditados con tope de 120 peticiones por minuto.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/lib/nexoti/api-auth.ts, src/app/api/tokens/route.ts, src/app/api/v1"
+        },
+        {
+          "id": "admin.macros-crud",
+          "nombre": "Macros reutilizables",
+          "descripcion": "Macros de administrador con nombre y hasta 5 acciones reutilizables (cambiar estado o prioridad, asignar agente o equipo, nota interna) que los agentes aplican desde la barra de lote de la mesa de servicio; a diferencia del módulo de texto «::», la macro ejecuta acciones en vez de insertar texto.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/macros/route.ts, src/app/api/tickets/bulk/route.ts"
+        },
+        {
+          "id": "admin.reportes-programados",
+          "nombre": "Reportes programados",
+          "descripcion": "Envío periódico por correo (diario, semanal o mensual a una hora configurada) de 4 informes —resumen del día, rendimiento de agentes, SLA vencidos y por vencer, y backlog— a entre 1 y 10 destinatarios, con «Enviar ahora»; sin SMTP configurado los envíos quedan en la bandeja de demostración.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/reportes-programados/route.ts"
+        },
+        {
+          "id": "admin.editor-documentacion",
+          "nombre": "Editor de documentación asistido",
+          "descripcion": "Edición del contenido de cada documento de ayuda (o creación de documentos nuevos) desde la pestaña Documentación, con validación del contrato de metadatos en vivo, vista previa y guardado con auditoría; la documentación sigue versionada junto al código.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/help/admin/docs/[id]/contenido/route.ts, src/components/nexoti/admin-documentacion.tsx"
+        },
+        {
+          "id": "admin.cobertura-funcionalidad",
+          "nombre": "Cobertura de ayuda por funcionalidad",
+          "descripcion": "El panel de Documentación muestra la cobertura por funcionalidad además de por módulo: porcentaje global y barras por módulo calculadas sobre el mapa funcional.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/help/admin/overview/route.ts, src/components/nexoti/admin-documentacion.tsx"
+        },
+        {
+          "id": "admin.ajustes-autocierre",
+          "nombre": "Ajustes de auto-cierre",
+          "descripcion": "Auto-cierre configurable de tickets resueltos sin actividad durante N días (activado, días y aviso previo): al cumplirse el plazo el ticket se cierra solo con nota de sistema y aviso previo al solicitante.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/lib/nexoti/jobs.ts, src/components/nexoti/admin-automatizacion.tsx"
+        },
+        {
+          "id": "admin.condiciones-guiadas",
+          "nombre": "Condiciones de reglas con valores del sistema",
+          "descripcion": "Al construir una condición de regla con operador es/no es, el valor se elige de un desplegable con los registros existentes (temas, sedes, departamentos, equipos, organizaciones) y los catálogos del ticket (estado, prioridad, tipo, categoría, canal); solo contiene acepta texto libre. Evita condiciones que nunca emparejan por errores de digitación.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6.1",
+          "documentadoEn": "guia.automatizacion",
+          "requiereContexto": false
+        },
+        {
+          "id": "admin.tooltips-acciones",
+          "nombre": "Tooltips en las acciones de reglas y recurrencias",
+          "descripcion": "Los iconos de editar, probar (dry-run), historial de ejecuciones y eliminar muestran un tooltip al pasar el mouse, en las tablas de reglas y de tickets recurrentes.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.6.1",
+          "documentadoEn": "guia.automatizacion",
+          "requiereContexto": false
+        },
+        {
+          "id": "seguridad.sso-configurar",
+          "nombre": "Pestaña Seguridad: SSO (OIDC)",
+          "descripcion": "Configuración del inicio de sesión único por OIDC en Administración → Seguridad: activación (exige URL del emisor y Client ID), nombre visible del botón del login, URL del emisor con descubrimiento automático de endpoints, Client ID/Secret, aprovisionamiento de usuarios nuevos con rol por defecto, URL de redirección copiable y prueba de conexión del emisor.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": true,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/admin-seguridad.tsx, src/app/api/auth/sso"
+        },
+        {
+          "id": "seguridad.politica-2fa",
+          "nombre": "Política de doble factor",
+          "descripcion": "Ajuste de la pestaña Seguridad con tres valores —opcional, recomendado u obligatorio— que define el ánimo con que la plataforma exige la verificación en dos pasos; el valor obligatorio (v4.8) añade un periodo de gracia en días (0-90) cuya fecha de inicio se sella al activarlo y bloquea la desactivación propia del 2FA (salvo la cuenta raíz, exenta). Se guarda automáticamente al cambiar y los usuarios gestionan su 2FA en Preferencias.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/admin-seguridad.tsx"
+        },
+        {
+          "id": "api.cuota-token",
+          "nombre": "Límites de uso por token de API",
+          "descripcion": "Edición del límite de peticiones por minuto (entre 1 y 600; vacío usa el global de 120) y de la cuota mensual (vacío = sin cuota) de cada token de API, al crearlo o después sobre los activos; al superarse, la API responde 429 con un mensaje claro.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/tokens/route.ts, src/app/api/tokens/[id]/route.ts, src/lib/nexoti/api-auth.ts"
+        },
+        {
+          "id": "api.panel-consumo",
+          "nombre": "Columna «Uso» del panel de tokens",
+          "descripcion": "La tabla de tokens de API muestra el consumo de cada token en la columna «Uso» (contador del período frente a su cuota mensual, o «sin cuota»), con edición directa de los límites de ritmo y cuota.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-tokens.tsx"
+        },
+        {
+          "id": "automatizacion.plantillas",
+          "nombre": "Plantillas de reglas",
+          "descripcion": "Desplegable «Empezar desde una plantilla…» en el diálogo de nueva regla con 6 recetas (autoasignar por tema, escalar urgentes, round-robin por equipo, nota de bienvenida, avisar en SLA vencido y notificar cierre) que rellenan el formulario como punto de partida editable; solo se ofrecen en creación, nunca al editar.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": true,
+          "documentadoEn": "guia.automatizacion",
+          "fuente": "src/lib/nexoti/automation/plantillas.ts, src/components/nexoti/admin-automatizacion.tsx"
+        },
+        {
+          "id": "ayuda.busqueda-ranking",
+          "nombre": "Búsqueda del Centro de ayuda con ranking ponderado",
+          "descripcion": "La búsqueda del Centro de ayuda puntúa por términos múltiples (hasta 8) con pesos por campo —título 40, palabras clave 20, resumen 10, cuerpo 5 por ocurrencia con tope—, ordena por relevancia y acompaña cada resultado de un fragmento del cuerpo con los términos resaltados.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.sistema-de-ayuda",
+          "fuente": "src/lib/nexoti/help/registry.ts, src/components/nexoti/views/help-view.tsx"
+        },
+        {
+          "id": "seguridad.rescate-2fa",
+          "nombre": "Restablecer 2FA de un usuario (rescate)",
+          "descripcion": "Tarjeta de Administración → Seguridad que limpia el TOTP de un usuario activo confirmando con la contraseña del administrador; notifica al usuario y le abre un periodo de gracia individual aunque la gracia global haya vencido, con la operación reforzada en la bitácora de auditoría.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/admin-seguridad.tsx, src/app/api/auth/2fa/admin-reset/route.ts"
+        },
+        {
+          "id": "ayuda.valoraciones-doc",
+          "nombre": "Valoraciones de los documentos de ayuda",
+          "descripcion": "Widget «¿Te sirvió este documento?» al final de cada documento del Centro de ayuda: voto Sí/No actualizable (uno por usuario y documento) con comentario opcional de hasta 1000 caracteres, agregado «X de Y encontraron útil» y lista de comentarios con autor; oculto en los documentos restringidos.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.sistema-de-ayuda",
+          "fuente": "src/components/nexoti/help/doc-viewer.tsx, src/app/api/help/feedback/route.ts"
+        },
+        {
+          "id": "admin.valoraciones-mesa",
+          "nombre": "Panel de valoraciones de la ayuda",
+          "descripcion": "Pestaña Valoraciones de Administración → Mesa de servicio: estadísticas globales (total de valoraciones, % útil y comentarios), tabla por documento ordenada por número de valoraciones con barra de % útil y diálogo con los comentarios de cada documento.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-helpdesk.tsx, src/app/api/admin/help/feedback/route.ts"
+        },
+        {
+          "id": "admin.facturacion-api",
+          "nombre": "Facturación informativa de la API",
+          "descripcion": "Card «Facturación de la API» en la pestaña API y tokens: activación de la facturación informativa con costo por llamada y moneda, y alertas in-app al 80 % y 100 % de la cuota mensual de cada token.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-tokens.tsx, src/lib/nexoti/api-auth.ts, src/app/api/settings/route.ts"
+        },
+        {
+          "id": "admin.informe-uso-api",
+          "nombre": "Informe de uso de la API",
+          "descripcion": "Botón «Informe de uso» con diálogo mensual: mes a elegir, total de llamadas, costo estimado y tabla por token con llamadas y costo (los revocados incluidos y marcados como tales); expuesto también en GET /api/admin/api-usage/informe.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-tokens.tsx, src/app/api/admin/api-usage/informe/route.ts"
+        },
+        {
+          "id": "admin.contadores-tiempo-real",
+          "nombre": "Contadores de uso en tiempo real",
+          "descripcion": "El contador de uso de cada token se persiste en base de datos en cada llamada autorizada (no en memoria), de modo que la columna «Uso» y las alertas de cuota reflejan el consumo real del período en tiempo real.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/lib/nexoti/api-auth.ts"
+        },
+        {
+          "id": "seguridad.sso-mapeo-roles",
+          "nombre": "Mapeo de grupos a roles (SSO)",
+          "descripcion": "Claim de grupos/roles (vacío usa «groups») y mapeo JSON { grupo: rol } con roles solicitante, agente o administrador (hasta 30 grupos): al entrar por SSO el rol de la cuenta se sincroniza con el grupo del proveedor, la cuenta raíz nunca se degrada, sin coincidencia aplica el rol por defecto y cada cambio queda auditado.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/admin-seguridad.tsx, src/app/api/auth/sso/callback/route.ts"
+        },
+        {
+          "id": "automatizacion.acciones-sla",
+          "nombre": "Acciones Pausar/Reanudar SLA",
+          "descripcion": "Acciones de regla «Pausar SLA» (valor = motivo obligatorio de hasta 200 caracteres) y «Reanudar SLA» (sin valor; extiende el vencimiento por los minutos pausados), con la misma lógica de negocio que la pausa manual; se omiten sin error si el ticket está resuelto/cerrado/cancelado, ya está en pausa o no tiene SLA, y la plantilla «Pausar SLA con el usuario» (Al actualizar + Estado es Pendiente usuario) las deja listas.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": true,
+          "documentadoEn": "guia.automatizacion",
+          "fuente": "src/lib/nexoti/automation/engine.ts, src/lib/nexoti/automation/types.ts, src/lib/nexoti/automation/plantillas.ts"
+        },
+        {
+          "id": "api.informe-csv",
+          "nombre": "Exportación CSV del informe de uso",
+          "descripcion": "Botón «Exportar CSV» del diálogo del informe de uso: descarga el mes consultado como archivo CSV con tres secciones (## Tokens, ## Endpoints top 20 por llamadas y ## Organizaciones con presupuesto y % consumido) y BOM UTF-8 para que Excel lo abra correctamente.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/admin-tokens.tsx, src/app/api/admin/api-usage/informe.csv/route.ts"
+        },
+        {
+          "id": "api.analitica-endpoints",
+          "nombre": "Analítica de uso por endpoint",
+          "descripcion": "Tabla «Endpoints más usados» del informe de uso: consumo agregado por ruta normalizada y método HTTP con llamadas y errores del mes (los rechazos de rate, cuota y rol cuentan como errores), acompañada de la tabla «Por organización» con el rollup del consumo mensual por cuenta.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/app/api/admin/api-usage/informe/route.ts, src/components/nexoti/admin-tokens.tsx"
+        },
+        {
+          "id": "api.presupuesto-organizacion",
+          "nombre": "Presupuesto mensual por organización",
+          "descripcion": "Campo «Presupuesto API (mensual)» opcional de la organización, en la moneda de facturación, que marca el límite de consumo del mes de la cuenta; el informe de uso lo agrega por organización con el % del presupuesto consumido y el chip «Excedido» al superarlo (vacío = sin presupuesto).",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/components/nexoti/views/orgs-view.tsx, src/app/api/organizations/[id]/route.ts"
+        },
+        {
+          "id": "api.alertas-presupuesto",
+          "nombre": "Alertas de presupuesto 80/100 %",
+          "descripcion": "Notificaciones in-app a los administradores de la organización cuando el consumo mensual de API alcanza el 80 % y el 100 % del presupuesto de la cuenta, deduplicadas por organización, mes y umbral para no repetirse en cada llamada.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.admin",
+          "fuente": "src/lib/nexoti/api-auth.ts"
+        },
+        {
+          "id": "ayuda.manual-capturas",
+          "nombre": "Manual del usuario con capturas reales",
+          "descripcion": "El manual del usuario incorpora 17 capturas de la interfaz real — del login al responsive 375 px, pasando por la mesa de servicio, el cronómetro corriendo y el informe de uso con endpoints y CSV — embebidas en el documento (md/html/pdf), regenerable con el comando bun run manual:pdf.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.9.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.novedades",
+          "fuente": "scripts/make-manual-pdf.mjs, download/manual-capturas/"
+        },
+        {
+          "id": "admin.asistente-ia",
+          "nombre": "Panel del asistente IA",
+          "descripcion": "Pestaña de Administración con interruptores de la capa IA y de Nexobot, tono, idioma, autonomía, cuota diaria, palabras de escalado, uso de los últimos 14 días y actividad reciente del bot (turnos y acciones). Los cambios aplican en caliente.",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "5.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.asistente-ia",
+          "fuente": "src/components/nexoti/admin-ia.tsx, src/app/api/admin/ia/route.ts"
+        },
+        {
+          "id": "admin.mcp-servidor",
+          "nombre": "Servidor MCP para agentes de IA externos",
+          "descripcion": "Servicio MCP (puerto 3004) que expone 13 herramientas, recursos y plantillas de prompt con autenticación por token de API: hereda scopes, cuotas y límites del token, añade 60 lecturas/10 escrituras por minuto y audita cada invocación. Autenticación, administración, bitácora y diagnósticos jamás se exponen.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "5.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.asistente-ia",
+          "fuente": "mini-services/mcp-server/index.ts, mini-services/mcp-server/tools.ts"
+        },
+        {
+          "id": "admin.ia-cuotas",
+          "nombre": "Cuota diaria de IA por usuario",
+          "descripcion": "Cada llamada al proveedor de IA (borradores y turnos del bot) queda en AiUsageLog y descuenta de una cuota diaria por usuario configurable; al agotarse, las funciones esperan al día siguiente con un aviso amable (429).",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "5.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.asistente-ia",
+          "fuente": "src/lib/nexoti/ai/quotas.ts"
+        },
+        {
+          "id": "admin.ia-trazabilidad",
+          "nombre": "Trazabilidad del bot",
+          "descripcion": "Diálogos con turnos y latencia (BotConversation/BotTurn), registro de acciones con efecto (BotActionLog) y uso de IA por día con errores — la vista operativa de «qué hizo Nexobot».",
+          "roles": [
+            "admin"
+          ],
+          "versionIntroducida": "5.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.asistente-ia",
+          "fuente": "prisma/schema.prisma, mini-services/chat-service/lib/nexobot.ts"
+        }
+      ],
+      "conceptosClave": [
+        "variables-plantilla",
+        "matriz-prioridades",
+        "text-modules",
+        "tema-ayuda",
+        "sla",
+        "clave-maestra",
+        "bd-dual",
+        "snapshot-so",
+        "portal-cliente",
+        "regla-automatizacion",
+        "macro",
+        "webhook",
+        "token-api",
+        "auto-cierre",
+        "round-robin",
+        "ticket-recurrente",
+        "reporte-programado",
+        "sso",
+        "oidc",
+        "emisor",
+        "cuota-api",
+        "limite-minuto",
+        "plantilla-regla",
+        "facturacion-api",
+        "valoracion-documento",
+        "pkce",
+        "periodo-gracia-2fa",
+        "rescate-2fa",
+        "presupuesto-organizacion"
+      ],
+      "relacionados": [
+        "tickets",
+        "portal",
+        "assets",
+        "acceso",
+        "reports"
+      ]
+    },
+    {
+      "id": "portal",
+      "nombre": "Portal del cliente",
+      "grupo": "Portal",
+      "roles": [
+        "portal",
+        "solicitante"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Experiencia pública del cliente con cuentas: abrir tickets, mis tickets, consulta por código o enlace privado, KB, página de estado y chat de soporte.",
+      "funcionalidades": [
+        {
+          "id": "portal.home",
+          "nombre": "Inicio dual (anónimo / con sesión)",
+          "descripcion": "Anónimo: hero de marca, tarjetas de acceso rápido, resumen del estado del sistema y artículos destacados; con sesión: saludo, resumen de sus tickets y actividad reciente.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-home.tsx, src/components/nexoti/portal/portal-hero.tsx"
+        },
+        {
+          "id": "portal.abrir-ticket",
+          "nombre": "Abrir ticket",
+          "descripcion": "Formulario con temas de ayuda públicos y campos dinámicos; datos de contacto precargados con sesión y pantalla de éxito con el código destacado y copia.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-open-ticket.tsx, src/app/api/portal/open/route.ts"
+        },
+        {
+          "id": "portal.adjuntos",
+          "nombre": "Adjuntos del portal",
+          "descripcion": "Hasta 3 adjuntos anónimo o 5 con cuenta, 5 MB y allowlist de tipos; suben a /api/portal/upload y se enlazan al crear el ticket o al responder.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.6",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-open-ticket.tsx, src/app/api/portal/upload/route.ts"
+        },
+        {
+          "id": "portal.mis-tickets",
+          "nombre": "Mis tickets",
+          "descripcion": "Listado completo de los tickets de la cuenta con búsqueda, chips de filtro por grupo de estado y tarjetas con última actividad; clic abre el detalle.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-my-tickets.tsx, src/app/api/portal/my/tickets/route.ts"
+        },
+        {
+          "id": "portal.detalle-respuesta",
+          "nombre": "Detalle y respuesta del cliente",
+          "descripcion": "Hilo público del ticket con respuesta inline (POST /api/portal/reply reabre si estaba resuelto), adjuntos de la solicitud y de cada respuesta.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-ticket-detail.tsx, src/app/api/portal/reply/route.ts"
+        },
+        {
+          "id": "portal.csat",
+          "nombre": "Encuesta CSAT del portal",
+          "descripcion": "Formulario de calificación en los tickets resueltos/cerrados con anti-redundancia: una vez respondida muestra el estado final y nunca se re-ofrece.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-ticket-detail.tsx, src/app/api/tickets/[id]/survey/route.ts"
+        },
+        {
+          "id": "portal.consulta-codigo",
+          "nombre": "Consulta con código",
+          "descripcion": "Flujo anónimo estilo osTicket: código + correo del solicitante; con sesión de cuenta basta el código (la sesión autoriza contra el dueño).",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-check-status.tsx, src/app/api/portal/status/route.ts"
+        },
+        {
+          "id": "portal.enlace-privado",
+          "nombre": "Enlace privado ?t=",
+          "descripcion": "El correo de confirmación trae un enlace con token que aterriza directo en el detalle del ticket sin cuenta: autoriza consulta y respuesta.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-view.tsx, src/components/nexoti/portal/portal-check-status.tsx"
+        },
+        {
+          "id": "portal.kb",
+          "nombre": "Centro de ayuda",
+          "descripcion": "Categorías públicas y artículos publicados con búsqueda, filtro por categoría, destacados y lector Markdown con incremento de vistas.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-kb.tsx"
+        },
+        {
+          "id": "portal.estado",
+          "nombre": "Página de estado del sistema",
+          "descripcion": "Incidentes activos con servicios afectados y timeline expandible bajo demanda, más historial de incidentes resueltos; refresco por minuto.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-status-page.tsx, src/app/api/issues/route.ts"
+        },
+        {
+          "id": "portal.widget-soporte",
+          "nombre": "Widget de chat de soporte",
+          "descripcion": "Burbuja flotante que abre el canal «Soporte · {nombre}» con el mismo motor de hilo de la consola; anónimos pueden abrir el diálogo de sesión.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-support-widget.tsx, src/app/api/chat/portal/support-channel/route.ts"
+        },
+        {
+          "id": "portal.cuentas",
+          "nombre": "Cuentas de cliente",
+          "descripcion": "Diálogo de sesión del portal con login, registro con captcha aritmético y honeypot, y recuperación de acceso para clientes.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-auth-dialog.tsx, src/app/api/auth/register/route.ts"
+        },
+        {
+          "id": "portal.verify-email",
+          "nombre": "Verificación de correo",
+          "descripcion": "Si la URL trae ?verify= se confirma la cuenta contra /api/auth/verify-email, se avisa con sonner y se limpia el parámetro conservando el resto.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-view.tsx, src/app/api/auth/verify-email/route.ts"
+        },
+        {
+          "id": "portal.modalidades",
+          "nombre": "Modalidades de acceso",
+          "descripcion": "Respeta portal_access_mode: en «solo autenticados» el visitante sin sesión ve una tarjeta que le invita a entrar o registrarse.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.6",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-open-ticket.tsx, src/lib/nexoti/portal-access.ts"
+        },
+        {
+          "id": "portal.topbar",
+          "nombre": "Barra superior y navegación",
+          "descripcion": "Topbar con navegación de 5 secciones, badge de estado del sistema, diálogo Acerca de corporativo y botón de volver a la consola para root.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.portal",
+          "fuente": "src/components/nexoti/portal/portal-topbar.tsx, src/components/nexoti/portal/portal-view.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "portal-cliente",
+        "csat",
+        "enlace-privado",
+        "captcha",
+        "pagina-estado"
+      ],
+      "relacionados": [
+        "tickets",
+        "issues",
+        "kb",
+        "acceso",
+        "chat"
+      ]
+    },
+    {
+      "id": "acceso",
+      "nombre": "Ingreso y recuperación",
+      "grupo": "Acceso",
+      "roles": [
+        "admin",
+        "agente",
+        "solicitante",
+        "portal"
+      ],
+      "versionIntroducida": "2.0",
+      "resumen": "Autenticación de la plataforma: login de usuario o correo, registro con captcha, recuperación y restablecimiento de contraseña, cambio forzado, paso de doble factor (TOTP o código de respaldo), pantalla bloqueante de 2FA requerido bajo política obligatoria y botón de SSO (con PKCE S256) cuando hay proveedor activo.",
+      "funcionalidades": [
+        {
+          "id": "acceso.login-dual",
+          "nombre": "Login con campo único",
+          "descripcion": "Pantalla split-screen con panel de marca y campo único «Usuario o correo»: el backend acepta username o email como identificador.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante",
+            "portal"
+          ],
+          "versionIntroducida": "3.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.acceso",
+          "fuente": "src/components/nexoti/login-screen.tsx, src/app/api/auth/login/route.ts"
+        },
+        {
+          "id": "acceso.branding-demo",
+          "nombre": "Marca dinámica y credenciales demo",
+          "descripcion": "El login toma identidad de /api/settings con fallback seguro; las credenciales demo se autocompletan al clic y se ocultan si show_demo_credentials es false.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante",
+            "portal"
+          ],
+          "versionIntroducida": "2.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.acceso",
+          "fuente": "src/components/nexoti/login-screen.tsx, src/lib/nexoti/use-auth.ts"
+        },
+        {
+          "id": "acceso.registro",
+          "nombre": "Auto-registro con captcha",
+          "descripcion": "Registro del portal protegido con captcha aritmético firmado (HMAC + nonce), honeypot y rate-limit deslizante por IP.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.acceso",
+          "fuente": "src/components/nexoti/portal/portal-auth-dialog.tsx, src/app/api/auth/register/route.ts, src/app/api/auth/captcha/route.ts"
+        },
+        {
+          "id": "acceso.forgot",
+          "nombre": "¿Olvidaste tu contraseña?",
+          "descripcion": "Diálogo reutilizable del login y del portal con doble vía honesta: enlace por correo si hay SMTP (1 h de vigencia) o aviso a administradores si no lo hay.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante",
+            "portal"
+          ],
+          "versionIntroducida": "4.4.4",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.acceso",
+          "fuente": "src/components/nexoti/forgot-password-dialog.tsx, src/app/api/auth/forgot-password/route.ts"
+        },
+        {
+          "id": "acceso.reset",
+          "nombre": "Restablecimiento con token",
+          "descripcion": "Pantalla pública del enlace ?reset=<token> con requisitos visibles de la nueva clave; también cubre el flujo manual tras un cambio administrativo.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante",
+            "portal"
+          ],
+          "versionIntroducida": "4.4.4",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.acceso",
+          "fuente": "src/components/nexoti/reset-password-screen.tsx, src/app/api/auth/reset-password/route.ts"
+        },
+        {
+          "id": "acceso.cambio-clave",
+          "nombre": "Cambio de contraseña (voluntario y forzado)",
+          "descripcion": "Diálogo de cambio desde el menú de cuenta y modo bloqueante cuando la sesión trae mustChangePassword; al completar se relee la sesión.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "2.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.acceso",
+          "fuente": "src/components/nexoti/change-password-dialog.tsx, src/app/api/auth/change-password/route.ts"
+        },
+        {
+          "id": "acceso.verificacion-email",
+          "nombre": "Verificación de correo",
+          "descripcion": "Confirmación de cuenta con el token del enlace recibido (?verify=), con aviso integrado y limpieza del parámetro de la URL.",
+          "roles": [
+            "portal",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.4.2",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.acceso",
+          "fuente": "src/app/api/auth/verify-email/route.ts, src/components/nexoti/portal/portal-view.tsx"
+        },
+        {
+          "id": "seguridad.2fa-login",
+          "nombre": "Paso de doble factor en el login",
+          "descripcion": "Con el doble factor activo, el login añade un paso de verificación: el código de 6 dígitos de la app de autenticación o un código de respaldo, canjeado contra un desafío firmado de vigencia corta.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/login-screen.tsx, src/app/api/auth/2fa/verify/route.ts"
+        },
+        {
+          "id": "seguridad.sso-login",
+          "nombre": "Botón «Continuar con…» del SSO",
+          "descripcion": "Cuando el administrador tiene un proveedor SSO activo, el login muestra bajo el separador «o» el botón «Continuar con <nombre>» que lleva al proveedor de identidad y regresa con la sesión iniciada; sin SSO activo el botón no aparece y el login local funciona igual.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/login-screen.tsx, src/app/api/auth/sso/status/route.ts"
+        },
+        {
+          "id": "seguridad.2fa-obligatorio",
+          "nombre": "Gate de sesión para 2FA obligatorio",
+          "descripcion": "Con la política Obligatorio activa, los usuarios sin doble factor (salvo la cuenta raíz, exenta) entran a la pantalla bloqueante «Verificación en dos pasos requerida» que solo permite configurar el 2FA (QR → código → respaldos) o cerrar sesión; mientras la sesión está pendiente el resto de la API responde 403 y, vencida la gracia, el login se deniega con aviso de contactar al administrador.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/two-fa-pending-gate.tsx, src/app/api/auth/login/route.ts"
+        },
+        {
+          "id": "seguridad.sso-pkce",
+          "nombre": "SSO con PKCE S256",
+          "descripcion": "El botón «Continuar con …» del login usa PKCE con método S256: la app genera un verificador criptográfico que se comprueba en el intercambio de código con el proveedor de identidad, sin guardar estado de la transacción en el servidor.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.8.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/app/api/auth/sso/authorize/route.ts, src/app/api/auth/sso/callback/route.ts, src/lib/nexoti/sso-state.ts"
+        }
+      ],
+      "conceptosClave": [
+        "captcha",
+        "credenciales-demo",
+        "totp",
+        "codigo-respaldo",
+        "sso",
+        "periodo-gracia-2fa",
+        "pkce"
+      ],
+      "relacionados": [
+        "portal",
+        "admin",
+        "preferencias"
+      ]
+    },
+    {
+      "id": "preferencias",
+      "nombre": "Preferencias de usuario",
+      "grupo": "Productividad",
+      "roles": [
+        "admin",
+        "agente",
+        "solicitante"
+      ],
+      "versionIntroducida": "4.5.0",
+      "resumen": "Diálogo del menú de usuario con firma insertable, notificaciones granulares, idioma de los correos y sección Seguridad y privacidad (doble factor, descarga de datos y eliminación de cuenta) para cualquier usuario autenticado.",
+      "funcionalidades": [
+        {
+          "id": "preferencias.firma",
+          "nombre": "Firma insertable",
+          "descripcion": "Texto de firma (hasta 500 caracteres) que se inserta automáticamente al enfocar el compositor de respuestas de tickets.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.preferencias",
+          "fuente": "src/components/nexoti/user-preferences-dialog.tsx, src/app/api/users/me/preferences/route.ts"
+        },
+        {
+          "id": "preferencias.notificaciones",
+          "nombre": "Notificaciones granulares",
+          "descripcion": "Interruptores por evento: asignación de tickets, comentarios, escalamientos de SLA y resumen diario por correo, más el uso de la firma.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.preferencias",
+          "fuente": "src/components/nexoti/user-preferences-dialog.tsx"
+        },
+        {
+          "id": "preferencias.idioma",
+          "nombre": "Idioma de los correos",
+          "descripcion": "Selección del idioma preferido (Español / English) para las notificaciones por correo y muestra de la zona horaria del usuario.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.preferencias",
+          "fuente": "src/components/nexoti/user-preferences-dialog.tsx"
+        },
+        {
+          "id": "preferencias.guardado",
+          "nombre": "Guardar y descartar",
+          "descripcion": "Al abrir carga las preferencias actuales; guardar hace PUT y cierra con toast, y cerrar sin guardar descarta los cambios (es preferencia, no dato crítico).",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.preferencias",
+          "fuente": "src/components/nexoti/user-preferences-dialog.tsx"
+        },
+        {
+          "id": "seguridad.2fa-configurar",
+          "nombre": "Doble factor (TOTP) en preferencias",
+          "descripcion": "Sección «Seguridad y privacidad» del diálogo de Preferencias para gestionar la verificación en dos pasos: activación con código QR o secreto manual para la app de autenticación, verificación con un código de 6 dígitos y desactivación confirmada con contraseña.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": true,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/two-factor-dialog.tsx, src/app/api/auth/2fa/enable/route.ts, src/app/api/auth/2fa/disable/route.ts"
+        },
+        {
+          "id": "seguridad.2fa-respaldos",
+          "nombre": "Códigos de respaldo del doble factor",
+          "descripcion": "Al activar el doble factor se generan 8 códigos de respaldo de un solo uso que se muestran una única vez (con copia al portapapeles); sirven para entrar sin la app de autenticación y no pueden volver a consultarse después.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/components/nexoti/two-factor-dialog.tsx, src/app/api/auth/2fa/enable/route.ts"
+        },
+        {
+          "id": "seguridad.gdpr-exportar",
+          "nombre": "Descargar mis datos (RGPD)",
+          "descripcion": "Exportación JSON con los datos personales de la cuenta desde Preferencias → Seguridad y privacidad, descargada como archivo desde el botón «Descargar».",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": false,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/app/api/users/me/export/route.ts, src/components/nexoti/user-preferences-dialog.tsx"
+        },
+        {
+          "id": "seguridad.gdpr-eliminar",
+          "nombre": "Eliminar mi cuenta (anonimización)",
+          "descripcion": "Eliminación de la cuenta con contraseña y confirmación: anonimiza al usuario, borra perfil, contactos, credenciales y preferencias conservando los tickets para trazabilidad, y cierra la sesión al terminar. No se puede deshacer.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.7.0",
+          "requiereContexto": true,
+          "documentadoEn": "guia.seguridad-avanzada",
+          "fuente": "src/app/api/users/me/delete/route.ts, src/components/nexoti/user-preferences-dialog.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "firma-usuario",
+        "doble-factor",
+        "codigo-respaldo"
+      ],
+      "relacionados": [
+        "tickets",
+        "acceso"
+      ]
+    },
+    {
+      "id": "chat-flotante",
+      "nombre": "Chat flotante",
+      "grupo": "Productividad",
+      "roles": [
+        "admin",
+        "agente"
+      ],
+      "versionIntroducida": "4.0",
+      "resumen": "Widget de chat persistente del personal TI: sobrevive los cambios de módulo, es arrastrable y notifica con ding y escritorio.",
+      "funcionalidades": [
+        {
+          "id": "chat-flotante.persistencia",
+          "nombre": "Widget persistente y arrastrable",
+          "descripcion": "Montado fuera del switch de vistas: canal abierto, historial y posiciones sobreviven al cambiar de módulo; burbuja y panel arrastrables con persistencia en localStorage.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.chat-flotante",
+          "fuente": "src/components/nexoti/chat/floating-chat.tsx, src/components/nexoti/app-shell.tsx"
+        },
+        {
+          "id": "chat-flotante.canales",
+          "nombre": "Canales y no leídos",
+          "descripcion": "Lista de canales dentro del widget con badge de no leídos refrescado por REST y por el evento de notificación del socket, más pulso de la burbuja al llegar mensajes.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat-flotante",
+          "fuente": "src/components/nexoti/chat/floating-chat.tsx"
+        },
+        {
+          "id": "chat-flotante.contexto",
+          "nombre": "Contexto del módulo activo",
+          "descripcion": "La cabecera muestra el chip del módulo activo de la consola y el toggle «adjuntar contexto» prefija los envíos con [Contexto: módulo].",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.chat-flotante",
+          "fuente": "src/components/nexoti/chat/floating-chat.tsx, src/components/nexoti/chat/composer.tsx"
+        },
+        {
+          "id": "chat-flotante.notificaciones",
+          "nombre": "Ding y notificaciones de escritorio",
+          "descripcion": "Sonido ding sintetizado (Web Audio, sin assets) y notificación del navegador cuando la pestaña está en segundo plano; el permiso se pide con gesto explícito y hay anti-spam de 3 s.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.4.5",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat-flotante",
+          "fuente": "src/components/nexoti/chat/floating-chat.tsx, src/lib/nexoti/chat-notify.ts"
+        },
+        {
+          "id": "chat-flotante.movil",
+          "nombre": "Modo móvil",
+          "descripcion": "En pantallas <640 px el panel se ancla como hoja inferior casi completa respetando los márgenes seguros; la burbuja sigue arrastrable.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.chat-flotante",
+          "fuente": "src/components/nexoti/chat/floating-chat.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "staging-adjuntos",
+        "contexto-modulo"
+      ],
+      "relacionados": [
+        "chat",
+        "portal"
+      ]
+    },
+    {
+      "id": "atajos",
+      "nombre": "Atajos de teclado",
+      "grupo": "Productividad",
+      "roles": [
+        "admin",
+        "agente",
+        "solicitante"
+      ],
+      "versionIntroducida": "4.5.0",
+      "resumen": "Capa de aceleradores de teclado de la consola: hoja de consulta «?», navegación g+tecla y atajos propios de la vista activa.",
+      "funcionalidades": [
+        {
+          "id": "atajos.hoja",
+          "nombre": "Hoja de atajos «?»",
+          "descripcion": "Dialog de consulta con tres secciones: general, navegación g+tecla y los atajos de la vista ACTIVA congelados al abrirse; se abre con ? o el botón del sidebar.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.atajos",
+          "fuente": "src/components/nexoti/keyboard-shortcuts.tsx"
+        },
+        {
+          "id": "atajos.navegacion-g",
+          "nombre": "Navegación g+tecla",
+          "descripcion": "Secuencia g + tecla (ventana de 800 ms) para saltar de módulo: g d Panel, g t Tickets, g c Chat, g e Incidencias, g p Proyectos, g a Activos, g i Infraestructura, g s Proveedores, g k KB, g o Organizaciones, g r Reportes.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.atajos",
+          "fuente": "src/lib/nexoti/use-hotkeys.ts, src/components/nexoti/app-shell.tsx"
+        },
+        {
+          "id": "atajos.vista-activa",
+          "nombre": "Atajos de la vista activa",
+          "descripcion": "Cada vista registra sus atajos (en tickets: j/k filas, o/Enter abrir, n nuevo, r responder, 1-5 estados, f modo focus, Esc cerrar); solo la vista montada los atiende.",
+          "roles": [
+            "admin",
+            "agente"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": true,
+          "documentadoEn": "modulo.atajos",
+          "fuente": "src/lib/nexoti/use-hotkeys.ts, src/components/nexoti/views/tickets-view.tsx"
+        },
+        {
+          "id": "atajos.blanqueo",
+          "nombre": "Blanqueo seguro en campos de texto",
+          "descripcion": "Los atajos no actúan cuando el foco está en input/textarea/select/contenteditable (salvo Esc) ni con modificadores ctrl/meta/alt: no secuestran atajos del navegador.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.atajos",
+          "fuente": "src/lib/nexoti/use-hotkeys.ts"
+        },
+        {
+          "id": "atajos.permisos",
+          "nombre": "Respeto de la matriz de permisos",
+          "descripcion": "La navegación por teclado valida la matriz VIEW_ROLES: si el rol no puede ver la vista destino, la pulsación se ignora en silencio.",
+          "roles": [
+            "admin",
+            "agente",
+            "solicitante"
+          ],
+          "versionIntroducida": "4.5.0",
+          "requiereContexto": false,
+          "documentadoEn": "modulo.atajos",
+          "fuente": "src/components/nexoti/app-shell.tsx"
+        }
+      ],
+      "conceptosClave": [
+        "modo-focus"
+      ],
+      "relacionados": [
+        "tickets",
+        "dashboard"
+      ]
+    }
+  ]
+}
