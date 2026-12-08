@@ -6,11 +6,11 @@ tipo: usuario
 modulosRelacionados: [atajos, tickets, preferencias, admin, portal]
 roles: [admin, agente, solicitante]
 versionIntroducida: "4.5.1"
-versionAplicable: "5.1.0"
-ultimaActualizacion: 2026-11-23
+versionAplicable: "5.1.5"
+ultimaActualizacion: 2026-12-07
 estado: publicado
-resumen: Lo añadido en 4.4.x, 4.5.x, 4.6, 4.6.1, 4.7, 4.8, 4.9, 5.0, 5.0.1, 5.0.2 y 5.1, y lo previsto para el futuro del producto
-palabrasClave: [novedades, changelog, versiones, roadmap, 4.5, 4.6, 4.6.1, 4.7, 4.8, 4.9, 5.0, 5.0.2, 5.1, inventario, agentes, fusión, deduplicación, ciclo de vida, financieros, TCO, depreciación, importación CSV, acceso remoto, RustDesk, AnyDesk, TeamViewer, bóveda, auto-cierre, automatización, seguridad, 2FA, aprobaciones, facturación, SSO, cronómetro, presupuesto, CSV, endpoints, manual, previsto, MCP, Nexobot, IA, asistente, borrador IA, slogan]
+resumen: Lo añadido en 4.4.x, 4.5.x, 4.6, 4.6.1, 4.7, 4.8, 4.9, 5.0, 5.0.1, 5.0.2, 5.1, 5.1.1, 5.1.2, 5.1.3, 5.1.4 y 5.1.5, y lo previsto para el futuro del producto
+palabrasClave: [novedades, changelog, versiones, roadmap, 4.5, 4.6, 4.6.1, 4.7, 4.8, 4.9, 5.0, 5.0.2, 5.1, 5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.1.5, inventario, agentes, fusión, deduplicación, ciclo de vida, financieros, TCO, depreciación, importación CSV, acceso remoto, comandos remotos, auditoría inmutable, software consolidado, RustDesk, AnyDesk, TeamViewer, bóveda, auto-cierre, automatización, seguridad, 2FA, aprobaciones, facturación, SSO, cronómetro, presupuesto, CSV, endpoints, manual, previsto, MCP, Nexobot, IA, asistente, borrador IA, slogan, WAL, rendimiento, code-splitting, pruebas de propiedades, invariantes, auto-arranque, Sec-Fetch-Site]
 ---
 
 # Novedades y ruta del producto
@@ -29,6 +29,61 @@ La versión 5.1 convierte el activo en el protagonista: el inventario deja de se
 - **Panel de Inventario (vista «Inventario» del grupo Recursos, atajo `g`+`n`)**: cobertura del parque (quiénes reportan), activos huérfanos, duplicados detectados y frescura del inventario — el termómetro de salud del descubrimiento.
 - **Auto-cierre y recordatorios**: los tickets resueltos sin actividad se cierran solos tras los días que configures (con aviso previo al solicitante) y los pendientes del usuario reciben recordatorios periódicos.
 - Para el operador: **guía de despliegue de RustDesk propio** (servidores hbbs/hbbr con el kit Docker, respaldo de la clave — de ella derivan todos los IDs — y re-mapeo masivo tras una migración) en los entregables de la versión.
+
+## v5.1.5 — Rendimiento medido, dieta de código y calidad formal (2026-12-02)
+
+El cierre de la línea 5.1.x mira hacia adentro: **rendimiento medido con números, dieta de código verificada y calidad formal demostrada** — lo que no se ve en una captura pero se siente en cada clic.
+
+- **Code-splitting por vista**: las 16 vistas de la consola y el portal se cargan con `next/dynamic` — cada vista baja solo el JavaScript que necesita, no todo el producto de golpe. Medido: **JS transferido de 2,68 MB a 1,26 MB**, **JS decodificado de 22,9 MB a 7,5 MB**, **DCL (DOM Content Loaded) de 1.457 ms a 226 ms** y **carga total de 2.953 ms a 896 ms**.
+- **SQLite en modo WAL**: las escrituras dejan de bloquear las lecturas, y 12 índices nuevos aceleran las consultas más frecuentes.
+- **N+1 eliminado en los canales de chat**: cada canal carga sus mensajes en una sola consulta, no una por mensaje.
+- **Dieta de código verificada por alcanzabilidad**: 8 archivos muertos y 12 dependencias sin uso retirados — se comprobó que nada del código los alcanza antes de borrarlos.
+- **78 pruebas de propiedades (`fast-check`)**: cientos de casos generados al azar contra las reglas del producto, en lugar de ejemplos escritos a mano.
+- **Inventario formal de invariantes**: 26 probadas como propiedades, 6 por constraint y 3 por E2E. El ejercicio destapó **tres contraejemplos reales, ya corregidos**: la máquina de estados (FSM) de tickets quedó exacta al diseño; 48 tickets creados simultáneamente no producen ni una colisión de folios; y el error 500 persistente tras borrar un ticket intermedio quedó eliminado.
+
+**Cierre de línea**: v5.1.5 cierra la línea 5.1.x con los **17/17 requerimientos en verde**.
+
+## v5.1.4 — Inventario de software completo y comandos remotos auditados (2026-11-30)
+
+Esta versión completa el inventario vivo de v5.1: el software del activo pasa de «lo que alcanza a ver la fuente principal» a **el consolidado de todas las fuentes del sistema**, y el agente de inventario gana la capacidad de ejecutar comandos remotos — siempre bajo llave administrativa y con registro inmutable.
+
+**Software consolidado de todas las fuentes, fusionado por nombre**
+
+- **Linux**: paquetes de `dpkg`/`rpm`, más `snap` y `flatpak`.
+- **Windows**: registro `HKLM` en sus vistas de 64 y 32 bits, más `HKCU` y los paquetes Appx.
+- **macOS**: paquetes de `brew`, más las aplicaciones de `/Applications` con la versión leída de su `Info.plist`.
+- El mismo programa reportado por dos fuentes se lista **una sola vez** en la ficha del activo.
+
+**Comandos remotos por agente, con registro inmutable**
+
+- **Solo administradores**, con confirmación explícita en la UI antes de cada ejecución, y el comando se limita a **una línea**.
+- **Timeout configurable de 5 a 600 segundos** y corte por organización (`comandos_remotos_agente`); los agentes bloqueados quedan excluidos.
+- **Cada comando queda registrado para siempre**: autor, código de salida, `stdout`/`stderr` y duración — la auditoría no se edita ni se borra.
+
+## v5.1.3 — La demo se auto-recupera en el primer inicio de sesión (2026-11-27)
+
+Una versión de mantenimiento que cuida el primer contacto con el producto: si por la razón que sea la base de datos queda **sin usuarios**, la demostración ya no exige re-instalar ni correr scripts — **se auto-arranca sola**.
+
+- **Re-siembra dentro de la propia petición**: la siguiente petición de login válida detecta la base sin usuarios y re-siembra el dataset de demostración antes de responder. Las [credenciales demo](nexoti:glosario.credenciales-demo) vuelven a funcionar sin intervención manual.
+- **Idempotente y a prueba de carreras**: la siembra está protegida contra 32 llamadas en paralelo — el dataset se crea una sola vez, sin duplicados.
+- **Confinada a instancias demo y de desarrollo**: la recuperación jamás toca una base con datos reales ni de producción.
+
+## v5.1.2 — Anti-CSRF inmune a proxies que reescriben Host (2026-11-24)
+
+La v5.1.1 hizo tolerante la validación anti-CSRF; esta la hace **inmune a los proxies que reescriben la cabecera `Host`**, cambiando el fundamento: en lugar de confiar en datos que la red puede alterar, se apoya en una atestación que el navegador no permite falsificar.
+
+- **`Sec-Fetch-Site: same-origin`**: el navegador moderno declara en cada petición desde dónde nació, en una cabecera **prohibida por el propio navegador** — el código de la página no puede escribirla. Si dice «same-origin», la petición nació de verdad en la plataforma, pase lo que pase con el `Host` en el camino.
+- **403 con autodiagnóstico**: cuando una petición se rechaza, la respuesta incluye las cabeceras tal como llegaron — diagnosticar un proxy mal configurado ya no requiere reproducir el problema a mano.
+- **Caso real**: el panel de vista previa que fallaba tras un proxy que reescribía `Host` volvió a funcionar sin tocar la configuración del proxy.
+
+## v5.1.1 — Acceso a través de gateways con puertos no estándar (2026-11-23)
+
+Publicada el mismo día que v5.1, para un caso de despliegue real: la validación anti-CSRF asumía puertos estándar, y una plataforma publicada tras un gateway en un **puerto no estándar** (`https://nexo.ejemplo.com:8443`) quedaba fuera.
+
+- **Tolerancia anti-CSRF con derivación de puertos**: la comprobación de origen ahora deriva el puerto cuando este trae uno no estándar, en lugar de rechazar la petición de entrada.
+- **`ORIGENES_PERMITIDOS`**: variable de entorno con la allowlist de orígenes adicionales aceptados, para topologías de gateway que la derivación no puede cubrir sola.
+- **`Origin: null` aceptado sin cookies**: las peticiones con origen nulo pasan la validación cuando no viajan cookies — sin cookies no hay sesión que proteger.
+- **Telemetría de diagnóstico**: la validación deja rastro en el log para diagnosticar los orígenes rechazados y afinar la configuración sin adivinar.
 
 ## v5.0.2 — Afinado de presentación (2026-11-20)
 
@@ -173,7 +228,7 @@ La versión 4.6 pone la mesa a trabajar sola y la conecta con el resto de tus si
 - **API REST v1 con [tokens personales](nexoti:glosario.token-api)**: integra Nexo TI con tus propias herramientas sabiendo que el token actúa como su dueño (hereda su rol), se limita por 8 [alcances](nexoti:glosario.alcance), se muestra una sola vez, es revocable y audita cada llamada; los tickets creados por API llegan con origen «api».
 - **[Webhooks](nexoti:glosario.webhook) salientes**: tus sistemas externos se enteran al instante de tickets creados, actualizados, comentados o escalados, con [firma HMAC](nexoti:glosario.firma-hmac), reintentos automáticos y registro de entregas.
 - **[Auto-cierre](nexoti:glosario.auto-cierre)** de tickets resueltos inactivos: tras N días configurables se cierran solos, con aviso previo al solicitante y nota de sistema.
-- **Asignación [round-robin](nexoti:glosario.round-robin)** que reparte la carga en ciclo entre el personal activo, como acción de regla o de forma global.
+- **Asignación round-robin** que reparte la carga en ciclo entre el personal activo, como acción de regla o de forma global.
 - **[Tickets recurrentes](nexoti:glosario.ticket-recurrente)**: plantillas con frecuencia semanal a anual que crean el ticket solo, con origen «sistema».
 - **[Reportes programados](nexoti:glosario.reporte-programado)**: resumen del día, rendimiento de agentes, SLA y backlog en el correo de 1 a 10 destinatarios, sin tocar un botón.
 - **Documentación viva**: editor asistido con validación del contrato en vivo y vista previa, y cobertura por funcionalidad (porcentaje global y barras por módulo) en el panel de Documentación.
