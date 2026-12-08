@@ -6,8 +6,8 @@ tipo: administracion
 modulosRelacionados: [admin, reports]
 roles: [admin]
 versionIntroducida: "4.5.1"
-versionAplicable: "4.8"
-ultimaActualizacion: 2026-11-18
+versionAplicable: "5.1.5"
+ultimaActualizacion: 2026-12-07
 estado: publicado
 resumen: Cómo funciona la ayuda en tres niveles, cómo se valora un documento y cómo se escribe y gobierna su documentación
 palabrasClave: [ayuda, documentación, centro de ayuda, frontmatter, gate, cobertura, valoraciones]
@@ -104,7 +104,7 @@ El gate valida frontmatter (campos, enums, patrones, unicidad de ids) y la **cob
 
 En **[Administración](nexoti:modulo.admin)**, la pestaña **Documentación** ofrece el gobierno del sistema de ayuda:
 
-- **KPIs de cobertura**: módulos del mapa con documento publicado, documentos por estado y por tipo, y funcionalidades documentadas sobre el total (219).
+- **KPIs de cobertura**: módulos del mapa con documento publicado, documentos por estado y por tipo, y funcionalidades documentadas sobre el total del mapa.
 - **Tabla módulo → estado → acciones**: el estado de cada documento con acciones directas, incluido el **cambio de estado** (borrador/publicado/desactualizado) con escritura atómica sobre el archivo.
 - **Sin doc / pendientes**: módulos que aún no tienen documento y documentos pendientes de revisión.
 - **Historial**: cada cambio de estado queda auditado como evento (`HelpDocEvent`) con autor y fecha, consultable desde el propio panel.
@@ -113,7 +113,7 @@ En **[Administración](nexoti:modulo.admin)**, la pestaña **Documentación** of
 
 La regla inviolable del sistema de ayuda: **la documentación nunca describe funcionalidades que el sistema no implementa**. Para garantizarla:
 
-1. La fuente única de verdad es el **mapa funcional** (`docs/ayuda/_data/mapa-funcional.json`), levantado desde el código real: 19 módulos y 219 funcionalidades con roles, versión y archivos fuente.
+1. La fuente única de verdad es el **mapa funcional** (`docs/ayuda/_data/mapa-funcional.json`), levantado desde el código real: 20 módulos y más de 240 funcionalidades mapeadas, con roles, versión y archivos fuente.
 2. La documentación se redacta **desde el mapa**, no desde la memoria ni desde intenciones: si un detalle es dudoso, se contrasta contra el código fuente señalado en la funcionalidad (`fuente`).
 3. Los planes futuros se marcan siempre como **PLAN** (ver la sección «Previsto» de [Novedades](nexoti:guia.novedades)) y jamás se describen como existentes.
 4. El QA muestrea afirmaciones de los documentos contra la interfaz real para verificar el contraste.

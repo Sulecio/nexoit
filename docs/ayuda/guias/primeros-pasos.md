@@ -6,11 +6,11 @@ tipo: usuario
 modulosRelacionados: [acceso, dashboard, tickets, portal, preferencias, atajos]
 roles: [admin, agente, solicitante]
 versionIntroducida: "4.5.1"
-versionAplicable: "4.5.1"
-ultimaActualizacion: 2026-11-18
+versionAplicable: "5.1.5"
+ultimaActualizacion: 2026-12-07
 estado: publicado
 resumen: Tu primera hora en Nexo TI, desde el ingreso hasta tu primer ticket y la ayuda
-palabrasClave: [primeros pasos, inicio, onboarding, primer ticket, ayuda, atajos]
+palabrasClave: [primeros pasos, inicio, onboarding, primer ticket, ayuda, atajos, demo, auto-arranque, primer inicio de sesión]
 ---
 
 # Primeros pasos en Nexo TI
@@ -23,6 +23,8 @@ palabrasClave: [primeros pasos, inicio, onboarding, primer ticket, ayuda, atajos
 4. ¿Olvidaste la clave? Pulsa **¿Olvidaste tu contraseña?**: recibirás un enlace de 1 hora si hay SMTP configurado, o los administradores serán avisados para ayudarte.
 
 Según tu rol entrarás a un sitio distinto: administradores y agentes a la **consola**; clientes (solicitantes) al **portal**.
+
+**¿Instancia de demostración? Nada que preparar:** con la base de datos vacía, el primer inicio de sesión siembra automáticamente el [dataset de demostración](nexoti:glosario.auto-arranque-demo) (v5.1.3) — no existen pasos manuales de re-siembra. La siembra es idempotente y está protegida contra llamadas concurrentes (varios ingresos simultáneos no duplican datos), y está confinada a las instancias de demostración y desarrollo: nunca toca una base de datos con datos reales.
 
 ## Entiende la consola
 

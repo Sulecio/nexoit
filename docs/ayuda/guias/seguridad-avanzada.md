@@ -6,16 +6,16 @@ tipo: usuario
 modulosRelacionados: [preferencias, admin, acceso]
 roles: [admin, agente, solicitante]
 versionIntroducida: "4.7.0"
-versionAplicable: "4.8"
-ultimaActualizacion: 2026-11-18
+versionAplicable: "5.1.5"
+ultimaActualizacion: 2026-12-07
 estado: publicado
-resumen: Doble factor (incluida la política obligatoria y el rescate administrativo), SSO con PKCE y mapeo de roles, y tus derechos de privacidad
-palabrasClave: [seguridad, doble factor, TOTP, respaldos, SSO, privacidad, eliminar cuenta, obligatorio, periodo de gracia, rescate, PKCE, mapeo de roles]
+resumen: Doble factor (incluida la política obligatoria y el rescate administrativo), SSO con PKCE y mapeo de roles, tus derechos de privacidad y la robustez anti-CSRF cuando hay un proxy delante
+palabrasClave: [seguridad, doble factor, TOTP, respaldos, SSO, privacidad, eliminar cuenta, obligatorio, periodo de gracia, rescate, PKCE, mapeo de roles, anti-CSRF, Sec-Fetch-Site, ORIGENES_PERMITIDOS, proxy]
 ---
 
 # Seguridad avanzada: doble factor, SSO y privacidad
 
-La seguridad de Nexo TI se apoya en tres piezas que viven en dos lugares: el [doble factor](nexoti:glosario.doble-factor) y el control de tus datos personales están en tus [Preferencias](nexoti:modulo.preferencias) (sección **Seguridad y privacidad**), mientras que el [SSO](nexoti:glosario.sso), la política de doble factor (que desde v4.8 puede ser **obligatoria**) y el rescate administrativo los configura el administrador en **[Administración](nexoti:modulo.admin) → Seguridad**. Esta guía recorre las tres: cómo activarlas, qué cambian en tu día a día y qué hacer cuando algo sale mal — perder el teléfono, por ejemplo.
+La seguridad de Nexo TI se apoya en tres piezas que viven en dos lugares: el [doble factor](nexoti:glosario.doble-factor) y el control de tus datos personales están en tus [Preferencias](nexoti:modulo.preferencias) (sección **Seguridad y privacidad**), mientras que el [SSO](nexoti:glosario.sso), la política de doble factor (que desde v4.8 puede ser **obligatoria**) y el rescate administrativo los configura el administrador en **[Administración](nexoti:modulo.admin) → Seguridad**. Esta guía recorre las tres: cómo activarlas, qué cambian en tu día a día y qué hacer cuando algo sale mal — perder el teléfono, por ejemplo — y, desde v5.1, también la pieza invisible que revisa cada petición: la [validación anti-CSRF](nexoti:glosario.sec-fetch-site) cuando la plataforma vive detrás de un proxy.
 
 ## Doble factor (2FA)
 
@@ -33,7 +33,7 @@ El [doble factor](nexoti:glosario.doble-factor) añade una capa a tu ingreso: ad
 
 Al terminar la activación, Nexo TI genera **8 códigos de respaldo** de un solo uso, pensados para entrar cuando no tengas tu app a mano. Dos reglas sin excepción:
 
-- **Se muestran una única vez.** Usa el botón **«Copiar todos»** y guárdalos donde guardes tus contraseñas; el botón **«Ya los guardé — finalizar»** cierra el diálogo y no hay forma de volver a verlos.
+- **Se muestran una única vez.** Usa el botón **«Copiar todos»** y guárdalos donde guardas tus contraseñas; el botón **«Ya los guardé — finalizar»** cierra el diálogo y no hay forma de volver a verlos.
 - **Cada uno sirve una vez.** Al usarlo queda consumido, igual que un código TOTP.
 
 ### Qué cambia en el login
@@ -126,6 +126,29 @@ La tarjeta **«Restablecer 2FA de un usuario»** de **Administración → Seguri
 
 Cada rescate queda **reforzado en la bitácora de auditoría** (quién lo ejecutó, sobre qué usuario y cuándo), junto con los eventos de política.
 
+## Robustez anti-CSRF en despliegues tras proxy (v5.1.1 y v5.1.2)
+
+Además de lo que tú y el administrador configuran, Nexo TI valida **el origen de cada petición que modifica datos** — el ingreso, una respuesta, un cambio de estado: es la protección anti-CSRF, que impide que un sitio malicioso opere en tu nombre aprovechando tu sesión (las cookies de sesión son siempre **SameSite=Lax**). La comparación de origen es estricta, y eso tiene una consecuencia en despliegues reales: cuando entre el navegador y la aplicación hay una **cadena de proxies** (TLS externo ⇄ gateway interno), el `Origin` que ve el navegador y el `Host` que llega a la aplicación pueden desalinearse, y el ingreso falla con un **403 «Origen no permitido»**. Las versiones 5.1.1 y 5.1.2 endurecieron la política para tolerar esos despliegues legítimos sin abrirle la puerta a nadie.
+
+### Qué tolera la validación (v5.1.1)
+
+- **Deriva de puertos del gateway:** la comparación se hace por **hostname**, ignorando que el proxy sirva el origen en puertos no estándar — el `443` implícito del navegador puede llegar a la aplicación como `:81` interno — de modo que un gateway doble ya no rompe el ingreso.
+- **Allowlist de operaciones:** la variable de entorno `ORIGENES_PERMITIDOS` fija orígenes adicionales aceptados: una lista por comas donde cada entrada puede ser un host con o sin puerto o una URL completa (también se acepta el nombre estándar `ALLOWED_ORIGINS`). Es la vía cuando el dominio público nunca coincide con el `Host` interno.
+- **`Origin: null` solo sin cookies:** el origen «null» (iframes sandboxeadas del panel de vista previa) se acepta **únicamente cuando la petición no lleva cookies** — sin credenciales ambientales no existe el vector CSRF.
+- **Telemetría de diagnóstico:** cada rechazo queda registrado en el log del servidor **en una sola línea**, con las cabeceras de origen implicadas (sin cookies ni tokens), para diagnosticar cualquier despliegue futuro sin tener que reproducirlo.
+
+### Atestación del navegador: Sec-Fetch-Site (v5.1.2)
+
+Hay un caso que ninguna comparación de hosts resuelve: un proxy superior que **reescribe la cabecera `Host`** con su hostname interno — el origen público que ve el navegador nunca coincidirá con el que llega a la aplicación. La respuesta moderna es no confiar en las cabeceras que viajan (y se pueden reescribir), sino en la que el propio navegador **atestigua**: una mutación que llegue con `Sec-Fetch-Site: same-origin` se acepta, porque el navegador garantiza que la petición nace del propio origen de la app y **ningún JavaScript puede falsificar esa cabecera** (es una cabecera prohibida). De ahí las consecuencias prácticas:
+
+- Un atacante cross-site recibe `cross-site` de su propio navegador y **sigue bloqueado**.
+- `same-site` (subdominios hermanos) **deliberadamente no se acepta** — ser del mismo sitio no es ser la misma app.
+- Los clientes que no son navegadores (integraciones servidor-a-servidor) no envían la cabecera y conservan el comportamiento basado en `Origin`.
+
+### El 403 se autodiagnostica
+
+Cuando el rechazo llega, ya no hace falta adivinar: el propio 403 **incluye un diagnóstico** con el origen y la atestación recibidos (`Origin`, `Sec-Fetch-Site` — solo datos que el propio solicitante envió, sin cookies ni tokens), mientras que el detalle completo (`Host`, `X-Forwarded-Host`) queda en el log del servidor. Comparando esos valores con el dominio público se ve en segundos si toca fijar `ORIGENES_PERMITIDOS` o revisar la cadena de proxies.
+
 ## Tus datos y tu cuenta (RGPD)
 
 La misma sección **Seguridad y privacidad** de tus Preferencias recoge los derechos básicos sobre tus datos personales:
@@ -154,16 +177,19 @@ Si solo quieres cambiar de nombre o correo, pídeselo a un administrador desde l
 | Pantalla bloqueante de 2FA requerido | Tras el login, sin 2FA bajo política Obligatorio | Usuarios sin 2FA |
 | SSO (con PKCE S256), política de doble factor y mapeo de roles | Administración → Seguridad | Admin |
 | Restablecer el 2FA de un usuario (rescate) | Administración → Seguridad | Admin |
+| Validación de origen tras proxy (anti-CSRF) | Variable `ORIGENES_PERMITIDOS` · diagnóstico del 403 · log del servidor | Operaciones / Admin |
 | Botón «Continuar con…» | Login (con SSO activo) | Todos |
 
 ## Preguntas rápidas
 
 - **¿Puedo volver a ver mis códigos de respaldo?** — No: se muestran una sola vez al activar el doble factor. Si ya no los tienes, desactiva el doble factor (con tu contraseña, entrando normalmente o con un respaldo pendiente) y vuelve a activarlo para generar 8 nuevos; bajo política Obligatorio, pide el rescate al administrador.
-- **¿El administrador puede quitarme el doble factor si pierdo el teléfono?** — Sí, desde v4.8: la tarjeta «Restablecer 2FA de un usuario» de Administración → Seguridad limpia tu TOTP (confirmando con la contraseña del admin) y te abre un periodo de gracia individual. Aun así, los respaldos siguen siendo la vía más rápida.
+- **¿El administrador puede quitarme el doble factor si pierdo mi teléfono?** — Sí, desde v4.8: la tarjeta «Restablecer 2FA de un usuario» de Administración → Seguridad limpia tu TOTP (confirmando con la contraseña del admin) y te abre un periodo de gracia individual. Aun así, los respaldos siguen siendo la vía más rápida.
 - **¿Qué pasa si vence la gracia de la política obligatoria y no configuré el 2FA?** — El login se deniega con un mensaje para contactar al administrador; el rescate («Restablecer 2FA de un usuario») es la única forma de volver.
 - **¿La cuenta raíz también queda bloqueada?** — No: la cuenta raíz está exenta de la política obligatoria y nunca se degrada por el mapeo de roles del SSO.
 - **¿Puedo desactivar mi doble factor si la política es Obligatorio?** — No: la desactivación propia queda bloqueada (salvo para la cuenta raíz); el camino es el rescate administrativo.
 - **¿El SSO elimina el login con contraseña?** — No: conviven. El botón «Continuar con…» aparece junto al login local cuando hay un proveedor activo.
 - **¿Puedo usar el SSO con cualquier proveedor?** — Con cualquier proveedor que hable OIDC: se configura con su URL de emisor y las credenciales de la aplicación, y «Probar conexión» valida el descubrimiento antes de guardar. El intercambio usa PKCE S256 automáticamente.
 - **¿El SSO puede cambiar mi rol?** — Solo si el administrador configuró el mapeo de grupos a roles y tu grupo del proveedor coincide: al entrar, tu rol se sincroniza con el mapeo (la cuenta raíz nunca se degrada; sin coincidencia, rol por defecto). Cada cambio queda auditado.
+- **El ingreso falla con «Origen no permitido» tras poner la plataforma detrás de un proxy. ¿Qué hago?** — Es la política anti-CSRF comparando el `Origin` del navegador con el `Host` que llega a la app. Desde v5.1.1 la comparación tolera la deriva de puertos del gateway y acepta orígenes extra fijados en `ORIGENES_PERMITIDOS`; desde v5.1.2, una petición con `Sec-Fetch-Site: same-origin` pasa por atestación del navegador, inmune a los proxies que reescriben `Host`. El propio 403 trae el diagnóstico con las cabeceras recibidas para ver la desalineación de un vistazo.
+- **¿Aceptar `Sec-Fetch-Site` debilita la protección anti-CSRF?** — No: la cabecera no puede falsificarse desde JavaScript, `same-site` no se acepta y un atacante cross-site sigue recibiendo su `cross-site` y el bloqueo; los clientes que no son navegadores ni siquiera la envían y conservan la validación por `Origin`.
 - **¿Qué pasa con mis tickets si elimino mi cuenta?** — Se conservan con el solicitante anonimizado; lo que se borra son tus datos personales (perfil, contactos, credenciales y preferencias).
