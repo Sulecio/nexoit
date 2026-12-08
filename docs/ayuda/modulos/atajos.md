@@ -6,7 +6,7 @@ tipo: usuario
 modulosRelacionados: [tickets, dashboard]
 roles: [admin, agente, solicitante]
 versionIntroducida: "4.5.0"
-versionAplicable: "4.5.1"
+versionAplicable: "5.1.5"
 ultimaActualizacion: 2026-11-18
 estado: publicado
 resumen: Capa de aceleradores de teclado de la consola con hoja de consulta y navegación g+tecla
